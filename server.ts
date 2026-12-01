@@ -2488,9 +2488,10 @@ app.get('/api/auth/owned-menus', async (req, res) => {
     }> = [];
 
     const appendMenu = (rid: string, rec: Record<string, unknown>) => {
+      const rawSlug = sanitizeSubdomainValue(String(rec.slug || rec.subdomain || ''));
       const slug =
-        sanitizeSubdomainValue(String(rec.slug || rec.subdomain || '')) ||
-        (rid === 'demo' ? 'cap-burger' : rid);
+        (rid === 'demo' && (!rawSlug || rawSlug === 'cap-burger') ? 'cap' : rawSlug) ||
+        (rid === 'demo' ? 'cap' : rid);
       menus.push({
         id: rid,
         name: String(rec.n || 'متجر'),
@@ -3439,9 +3440,9 @@ function resolvePwaTargetFromQuery(
     const restRec = allData[`restaurants/${targetRid}`] as Record<string, unknown> | undefined;
     const dbSlug = sanitizeSubdomainValue(String(restRec?.slug || restRec?.subdomain || ''));
     if (dbSlug) {
-      resolvedSlug = dbSlug;
+      resolvedSlug = targetRid === 'demo' && dbSlug === 'cap-burger' ? 'cap' : dbSlug;
     } else if (targetRid === 'demo' && !resolvedSlug) {
-      resolvedSlug = 'cap-burger';
+      resolvedSlug = 'cap';
     }
   }
 

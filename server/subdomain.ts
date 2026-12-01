@@ -426,7 +426,7 @@ async function resolveStoreBySubdomainUncached(
   const matchedBySlug =
     matchedBySubdomain ||
     activeRestaurants.find((r) => sanitizeSubdomainValue(String(r.slug || '')) === subdomain) ||
-    (subdomain === 'cap-burger' ? activeRestaurants.find((r) => r.id === 'demo') : undefined);
+    (subdomain === 'cap' || subdomain === 'cap-burger' ? activeRestaurants.find((r) => r.id === 'demo') : undefined);
 
   const matched = matchedBySlug;
   if (!matched) {
@@ -985,7 +985,8 @@ export function createSubdomainRouter() {
         });
       }
 
-      const existingSlug = sanitizeSubdomainValue(String(existing.slug || '')) || (rid === 'demo' ? 'cap-burger' : undefined);
+      const rawSlug = sanitizeSubdomainValue(String(existing.slug || ''));
+      const existingSlug = rid === 'demo' && (!rawSlug || rawSlug === 'cap-burger') ? 'cap' : (rawSlug || (rid === 'demo' ? 'cap' : undefined));
       const updated: StoreRecord = {
         ...existing,
         id: rid,
@@ -1033,9 +1034,10 @@ export function createSubdomainRouter() {
       if (!existing || existing.deleted === true) {
         return res.status(404).json({ ok: false, success: false, error: 'المطعم أو المنيو غير موجود' });
       }
+      const rawPreservedSlug = sanitizeSubdomainValue(String(existing.slug || ''));
       const preservedSlug =
-        sanitizeSubdomainValue(String(existing.slug || '')) ||
-        (rid === 'demo' ? 'cap-burger' : generateUniqueMenuCode(collectTakenMenuSlugs(restaurants.filter((r) => r.id !== rid))));
+        (rid === 'demo' && (!rawPreservedSlug || rawPreservedSlug === 'cap-burger') ? 'cap' : rawPreservedSlug) ||
+        (rid === 'demo' ? 'cap' : generateUniqueMenuCode(collectTakenMenuSlugs(restaurants.filter((r) => r.id !== rid))));
       const updated: StoreRecord = { ...existing, id: rid, slug: preservedSlug, subdomain: '' };
       const saved = await upsertRecordInStore(`restaurants/${rid}`, updated);
       if (!saved.ok) {

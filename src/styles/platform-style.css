@@ -9201,6 +9201,7 @@ html[data-theme="dark"] .mp-items-count-box {
   text-align: start;
 }
 
+.mp-item-name-btn,
 .mp-item-price-btn {
   display: inline-flex;
   align-items: center;
@@ -9219,18 +9220,32 @@ html[data-theme="dark"] .mp-items-count-box {
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
+.mp-item-name-btn {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.mp-item-name-btn:hover,
 .mp-item-price-btn:hover {
   border-color: var(--brand);
   background: var(--sel);
 }
 
+.mp-item-quick-name,
 .mp-item-quick-price {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+  max-width: 100%;
 }
 
+.mp-item-quick-name input,
 .mp-item-quick-price input {
   width: 104px;
   min-height: 32px !important;
@@ -9242,6 +9257,13 @@ html[data-theme="dark"] .mp-items-count-box {
   color: var(--ink) !important;
   font-size: 12.5px !important;
   font-weight: 800;
+}
+
+.mp-item-quick-name input {
+  width: 210px;
+  max-width: 100%;
+  padding: 4px 10px !important;
+  font-size: 13.5px !important;
 }
 
 .mp-item-quick-save {
@@ -9438,6 +9460,10 @@ html[data-theme="dark"] .mp-items-count-box {
 
   .mp-item-card.mp-food-item-card .mp-item-quick-price input {
     width: 82px;
+  }
+
+  .mp-item-card.mp-food-item-card .mp-item-quick-name input {
+    width: 145px;
   }
 
   .mp-item-main {
@@ -13754,17 +13780,9 @@ html[data-theme] [data-home-theme="dark"] .mp-auth-glass-card select option {
   font-size: calc(clamp(22px, 3.6vw, 34px) * var(--font-scale, 1));
   font-weight: var(--font-heading-weight, 800);
   line-height: var(--font-heading-lh, 1.3);
-  margin: 0 0 8px;
+  margin: 0;
   color: var(--ink);
   text-wrap: balance;
-}
-
-.mp-ex3d-sub {
-  font-family: var(--font-body, var(--font));
-  font-size: var(--font-desc-size, 14.5px);
-  line-height: var(--font-body-lh, 1.65);
-  color: var(--muted);
-  margin: 0;
 }
 
 /* 3D Perspective Stage */
@@ -13806,132 +13824,85 @@ html[data-theme] [data-home-theme="dark"] .mp-auth-glass-card select option {
   transform-style: preserve-3d;
 }
 
-/* Minimal Matte Black Smartphone 3D Chassis */
+/* Real 3D iPhone 18 Pro Burgundy Chassis (Exact 1280:2631 Proportions) */
 .mp-ex3d-phone {
   position: relative;
-  width: 306px;
-  height: 636px;
+  width: 316px;
+  aspect-ratio: 1280 / 2631;
+  height: auto;
   transform-style: preserve-3d;
-  border-radius: 44px;
+  filter: drop-shadow(0 28px 46px rgba(15, 23, 42, 0.34));
+}
+
+.mp-ex3d-spine {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0.85%;
+  right: 0.85%;
+  border-radius: 15.2% / 7.35%;
+  background: linear-gradient(155deg, #5d2b35 0%, #3d1b22 42%, #6b3842 68%, #281015 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  pointer-events: none;
 }
 
 .mp-ex3d-face {
   position: absolute;
   inset: 0;
-  border-radius: 44px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
 .mp-ex3d-front {
-  padding: 6px;
-  background: linear-gradient(155deg, #1d1e22 0%, #101114 48%, #090a0c 100%);
-  box-shadow:
-    0 28px 60px -18px rgba(0, 0, 0, 0.45),
-    0 12px 24px -10px rgba(0, 0, 0, 0.28),
-    0 0 0 1px rgba(255, 255, 255, 0.12) inset;
-  transform: translateZ(4px);
+  transform: translateZ(6px);
 }
 
 .mp-ex3d-back {
-  transform: rotateY(180deg) translateZ(4px);
-  background: linear-gradient(160deg, #17181b 0%, #0e0f12 60%, #141519 100%);
-  box-shadow:
-    0 28px 60px -18px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  transform: rotateY(180deg) translateZ(6px);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px;
 }
 
-/* Minimal Matte Black Dual Camera Island */
-.mp-ex3d-back-cam {
+.mp-ex3d-front-frame,
+.mp-ex3d-back-frame {
   position: absolute;
-  top: 20px;
-  inset-inline-start: 20px;
-  padding: 8px;
-  border-radius: 18px;
-  background: #0a0b0d;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
-}
-
-.mp-ex3d-cam-lens {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #28303d 0%, #07080a 70%);
-  border: 1.5px solid #26282e;
-}
-
-.mp-ex3d-cam-flash {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #d6cfc2;
-  opacity: 0.75;
-}
-
-.mp-ex3d-back-brand {
-  margin-top: 24px;
-  color: rgba(255, 255, 255, 0.36);
-  font-weight: 800;
-  font-size: 17px;
-  letter-spacing: -0.02em;
-}
-
-/* Minimal Flush Black Side Buttons */
-.mp-ex3d-btn-power,
-.mp-ex3d-btn-vol1,
-.mp-ex3d-btn-vol2 {
-  position: absolute;
-  width: 2.5px;
-  border-radius: 2px;
-  background: #23252a;
-  pointer-events: none;
-}
-
-.mp-ex3d-btn-power {
-  inset-inline-end: -2.5px;
-  top: 146px;
-  height: 54px;
-}
-
-.mp-ex3d-btn-vol1 {
-  inset-inline-start: -2.5px;
-  top: 124px;
-  height: 36px;
-}
-
-.mp-ex3d-btn-vol2 {
-  inset-inline-start: -2.5px;
-  top: 170px;
-  height: 36px;
-}
-
-/* Inner Screen Container (Clean Minimal Black Bezel) */
-.mp-ex3d-screen {
+  inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: 38px;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mp-ex3d-front-frame {
+  z-index: 30;
+}
+
+.mp-ex3d-back-frame {
+  z-index: 2;
+}
+
+/* Inner Screen Container Fitted Exactly Into Bezel Cutout */
+.mp-ex3d-screen {
+  position: absolute;
+  top: 1.55%;
+  bottom: 1.58%;
+  left: 4.0%;
+  right: 4.0%;
+  border-radius: 13.2% / 6.4%;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  position: relative;
-  border: 1px solid #050506;
+  z-index: 1;
 }
 
 .mp-ex3d-statusbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 9px 19px 5px;
+  min-height: 41px;
+  padding: 13px 21px 5px;
   flex-shrink: 0;
   direction: ltr;
 }
@@ -13940,26 +13911,6 @@ html[data-theme] [data-home-theme="dark"] .mp-auth-glass-card select option {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.01em;
-}
-
-/* Minimal Pill Cutout */
-.mp-ex3d-island {
-  width: 56px;
-  height: 16px;
-  border-radius: 999px;
-  background: #07080a;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-inline-end: 5px;
-}
-
-.mp-ex3d-island-lens {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #38bdf8 0%, #0f172a 70%);
-  opacity: 0.85;
 }
 
 .mp-ex3d-status-icons {
@@ -14068,7 +14019,7 @@ html[data-theme] [data-home-theme="dark"] .mp-auth-glass-card select option {
 /* Interactive Slide-Over Drawer inside Phone */
 .mp-ex3d-drawer-overlay {
   position: absolute;
-  inset: 36px 0 0;
+  inset: 41px 0 0;
   background: rgba(2, 6, 23, 0.5);
   z-index: 20;
   display: flex;
@@ -14560,6 +14511,158 @@ html[data-theme] [data-home-theme="dark"] .mp-auth-glass-card select option {
   place-items: center;
 }
 
+/* Real Dashboard Toolbar & Rows (Categories / Items / Settings) */
+.mp-ex3d-real-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.mp-ex3d-real-primary-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.mp-ex3d-real-tool-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mp-ex3d-real-circle-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.mp-ex3d-real-count-pill {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 9.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.mp-ex3d-real-row {
+  border: 1px solid;
+  border-radius: 14px;
+  padding: 8px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: opacity 0.16s ease;
+}
+
+.mp-ex3d-real-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mp-ex3d-real-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.mp-ex3d-real-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.mp-ex3d-real-row-text strong {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.mp-ex3d-real-row-text small {
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.mp-ex3d-inline-edit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.mp-ex3d-inline-price-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 9.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mp-ex3d-real-row-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.mp-ex3d-row-mini-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mp-ex3d-row-mini-icons > span {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+}
+
+.mp-ex3d-top-dish-card {
+  border: 1px solid;
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Real Item Card */
 .mp-ex3d-items-topbar {
   display: flex;
@@ -14743,6 +14846,15 @@ html[data-theme] [data-home-theme="dark"] .mp-auth-glass-card select option {
   background: #ffffff;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
+}
+
+.mp-ex3d-estore-avatar-img {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
   flex-shrink: 0;
 }
 
@@ -14930,10 +15042,14 @@ html[data-theme] [data-home-theme="dark"] .mp-auth-glass-card select option {
 .mp-ex3d-dock {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 3px;
+  gap: 2px;
   border-top: 1px solid;
-  padding: 5px 6px 3px;
+  padding: 5px 5px 3px;
   flex-shrink: 0;
+}
+
+.mp-ex3d-dock.mp-ex3d-dock-6 {
+  grid-template-columns: repeat(6, 1fr);
 }
 
 .mp-ex3d-dock-btn {
@@ -15088,8 +15204,9 @@ html[data-theme] [data-home-theme="dark"] .mp-auth-glass-card select option {
 
 @media (max-width: 520px) {
   .mp-ex3d-phone {
-    width: 286px;
-    height: 594px;
+    width: min(296px, 84vw);
+    aspect-ratio: 1280 / 2631;
+    height: auto;
   }
 
   .mp-ex3d-nav-step-btn {
@@ -24972,6 +25089,7 @@ html[data-theme] .shell .hamburger-btn {
 .shell .mp-od-icon-action:not(.is-danger),
 .shell .mp-tbl-btn:not(.is-danger),
 .shell .mp-tab-order-btn,
+.shell .mp-item-name-btn,
 .shell .mp-item-price-btn,
 .shell .mp-set2-hours-apply-btn,
 .shell .mp-set2-zone-del-btn,
@@ -25061,6 +25179,7 @@ html[data-theme] .shell .mp-jump-btn:hover,
 .shell .mp-tbl-btn:not(.is-danger):hover:not(:disabled),
 .shell .mp-tab-order-btn:hover,
 .shell .mp-action-tile:hover,
+.shell .mp-item-name-btn:hover,
 .shell .mp-item-price-btn:hover,
 .shell .mp-set2-channel-card:not(.is-selected):hover,
 .shell .mp-set2-type-card:not(.is-selected):hover,
@@ -25125,6 +25244,7 @@ html[data-theme] .home-root .hamburger-btn:hover {
 .shell .mp-acc-do-btn,
 .shell .mp-acc-eye-btn,
 .shell .mp-tbl-btn,
+.shell .mp-item-name-btn,
 .shell .mp-item-price-btn,
 .shell .mp-pwa-install-btn,
 .shell .mp-pwa-dismiss-btn,
@@ -25754,6 +25874,11 @@ html[data-theme] .profile-popover,
   font-size: var(--mp-text-row);
   font-weight: 800;
   color: var(--ink);
+}
+
+.shell .mp-item-name-btn {
+  font-size: var(--mp-text-row);
+  font-weight: 800;
 }
 
 .shell .mp-item-price-btn {

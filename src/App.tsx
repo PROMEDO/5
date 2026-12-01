@@ -413,7 +413,7 @@ export default function App() {
             return;
           }
         } else if (!parsed.isSlug) {
-          const canonicalSlug = matched.slug || (matched.id === 'demo' ? 'cap-burger' : matched.id);
+          const canonicalSlug = matched.slug || (matched.id === 'demo' ? 'cap' : matched.id);
           const targetPath = `/${canonicalSlug}`;
           const targetFull = `${targetPath}${search || ''}`;
           window.history.replaceState(null, '', targetFull);

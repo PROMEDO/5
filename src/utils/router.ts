@@ -204,7 +204,7 @@ export function normalizeRouteTarget(target: string): string {
   const sub = segments[1] || '';
 
   if (root === 'home') return `/${suffix}`;
-  if (root === 'demo' || root === 'menu-demo') return `/cap-burger${suffix}`;
+  if (root === 'demo' || root === 'menu-demo' || root === 'cap-burger') return `/cap${suffix}`;
   if (
     root === 'explore' ||
     root === 'services' ||
@@ -262,12 +262,15 @@ export function normalizeRouteTarget(target: string): string {
 
   // Normalize /menu/:id and legacy /menu-:id to root slug paths (/:slug)
   if (root === 'menu' && sub) {
-    const cleanSub = sub === 'demo' ? 'cap-burger' : sub;
+    const cleanSub = sub === 'demo' || sub === 'cap-burger' ? 'cap' : sub;
     return `/${cleanSub}${suffix}`;
   }
   const legacyMenuMatch = /^menu-([a-zA-Z0-9_-]+)$/.exec(root);
   if (legacyMenuMatch) {
-    const cleanSub = legacyMenuMatch[1] === 'demo' ? 'cap-burger' : legacyMenuMatch[1];
+    const cleanSub =
+      legacyMenuMatch[1] === 'demo' || legacyMenuMatch[1] === 'cap-burger'
+        ? 'cap'
+        : legacyMenuMatch[1];
     return `/${cleanSub}${suffix}`;
   }
 
@@ -308,12 +311,12 @@ export function parsePathRoute(pathname: string): ParsedRoute {
     return { page: 'home', infoPage: rootLower, path: `/${rootLower}` };
   }
 
-  if (segments.length === 1 && (rootLower === 'demo' || rootLower === 'menu-demo')) {
+  if (segments.length === 1 && (rootLower === 'demo' || rootLower === 'menu-demo' || rootLower === 'cap-burger')) {
     return {
       page: 'menu',
       restaurantId: 'demo',
       isSlug: false,
-      path: '/cap-burger',
+      path: '/cap',
     };
   }
 

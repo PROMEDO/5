@@ -340,7 +340,8 @@ function collectAccountMenus(
     if (!r || r.deleted === true || seen.has(r.id)) return;
     seen.add(r.id);
     const sub = sanitizeSubdomainValue(String(r.subdomain || '')) || undefined;
-    const slug = sanitizeSubdomainValue(String(r.slug || '')) || (r.id === 'demo' ? 'cap-burger' : undefined);
+    const rawSlug = sanitizeSubdomainValue(String(r.slug || ''));
+    const slug = r.id === 'demo' && (!rawSlug || rawSlug === 'cap-burger') ? 'cap' : (rawSlug || (r.id === 'demo' ? 'cap' : undefined));
     out.push({
       rid: r.id,
       name: String(r.n || r.id).trim(),
@@ -533,8 +534,11 @@ function buildAdminAccountsView(
         undefined;
     const explicitSlug = isPrimaryOwnerAcc
       ? undefined
-      : sanitizeSubdomainValue(String(linkedRest?.slug || '')) ||
-        (rid === 'demo' ? 'cap-burger' : undefined);
+      : (() => {
+          const s = sanitizeSubdomainValue(String(linkedRest?.slug || ''));
+          if (rid === 'demo' && (!s || s === 'cap-burger')) return 'cap';
+          return s || (rid === 'demo' ? 'cap' : undefined);
+        })();
 
     return {
       id: acc.id,

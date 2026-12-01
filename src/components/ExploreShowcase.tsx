@@ -13,15 +13,13 @@ import {
   useTransform,
 } from 'motion/react';
 import {
-  ArrowUpRight,
   BarChart3,
   Check,
-  ChevronLeft,
-  ChevronRight,
-  Coffee,
+  Clock,
+  Compass,
   Copy,
+  Edit,
   Eye,
-  Flame,
   GitBranch,
   Home,
   LayoutGrid,
@@ -36,6 +34,8 @@ import {
   ShoppingBag,
   Store,
   Sun,
+  Tags,
+  Trash2,
   TrendingUp,
   Truck,
   UtensilsCrossed,
@@ -47,82 +47,81 @@ import { SupportedLanguage } from '../types';
 import { trByLang } from '../utils/i18n';
 import { Ml7Text } from './Ml7Text';
 
-type ScreenId = 'overview' | 'orders' | 'items' | 'appearance' | 'qr';
+type ScreenId = 'categories' | 'items' | 'stats' | 'orders' | 'appearance' | 'qr';
 
 interface ScreenTab {
   id: ScreenId;
   label: { ar: string; ku: string; en: string };
   dockLabel: { ar: string; ku: string; en: string };
   topTitle: { ar: string; ku: string; en: string };
-  caption: { ar: string; ku: string; en: string };
   icon: React.FC<{ size?: number; strokeWidth?: number }>;
 }
 
 const SCREEN_TABS: ScreenTab[] = [
   {
-    id: 'overview',
-    label: { ar: 'الرئيسية', ku: 'سەرەکی', en: 'Home' },
-    dockLabel: { ar: 'الرئيسية', ku: 'سەرەکی', en: 'Home' },
-    topTitle: { ar: 'الصفحة الرئيسية', ku: 'پەڕەی سەرەکی', en: 'Dashboard' },
-    caption: {
-      ar: 'الشاشة الرئيسية: الاختصارات اليومية، جاهزية المتجر وملخص المبيعات.',
-      ku: 'شاشەی سەرەکی: کورتەبڕەکان، ئامادەیی فرۆشگا و پوختەی فرۆش.',
-      en: 'Home overview: daily shortcuts, store readiness, and live sales.',
-    },
-    icon: Home,
+    id: 'categories',
+    label: { ar: 'الأقسام', ku: 'بەشەکان', en: 'Categories' },
+    dockLabel: { ar: 'الأقسام', ku: 'بەشەکان', en: 'Cats' },
+    topTitle: { ar: 'الأقسام', ku: 'بەشەکان', en: 'Categories' },
+    icon: Tags,
+  },
+  {
+    id: 'items',
+    label: { ar: 'العناصر', ku: 'کاڵاکان', en: 'Items' },
+    dockLabel: { ar: 'العناصر', ku: 'کاڵا', en: 'Items' },
+    topTitle: { ar: 'العناصر', ku: 'کاڵاکان', en: 'Items' },
+    icon: UtensilsCrossed,
+  },
+  {
+    id: 'stats',
+    label: { ar: 'الإحصائيات', ku: 'ئامار', en: 'Stats' },
+    dockLabel: { ar: 'الإحصائيات', ku: 'ئامار', en: 'Stats' },
+    topTitle: { ar: 'احصائيات احترافية', ku: 'ئاماری پڕۆفیشناڵ', en: 'Pro Analytics' },
+    icon: BarChart3,
   },
   {
     id: 'orders',
     label: { ar: 'الطلبات', ku: 'داواکارییەکان', en: 'Orders' },
     dockLabel: { ar: 'الطلبات', ku: 'داواکاری', en: 'Orders' },
     topTitle: { ar: 'الطلبات', ku: 'داواکارییەکان', en: 'Orders' },
-    caption: {
-      ar: 'إدارة الطلبات الواردة، تغيير حالة الطلب ومراسلة الزبون عبر واتساب.',
-      ku: 'بەڕێوەبردنی داواکارییەکان و گۆڕینی دۆخ و پەیوەندی واتسئاپ.',
-      en: 'Manage incoming orders, update order stages, and message customers.',
-    },
     icon: ShoppingBag,
   },
   {
-    id: 'items',
-    label: { ar: 'العناصر', ku: 'کاڵاکان', en: 'Items' },
-    dockLabel: { ar: 'العناصر', ku: 'کاڵا', en: 'Items' },
-    topTitle: { ar: 'العناصر', ku: 'کاڵاکان', en: 'Menu Items' },
-    caption: {
-      ar: 'تنظيم الأقسام والأطباق وتعديل التوفر والأسعار بلمسة واحدة.',
-      ku: 'ڕێکخستنی بەش و خواردنەکان و گۆڕینی بەردەستبوون بە یەک کلیک.',
-      en: 'Organize dishes, prices, and toggle live availability in one tap.',
-    },
-    icon: UtensilsCrossed,
-  },
-  {
     id: 'appearance',
-    label: { ar: 'المظهر', ku: 'ڕووکار', en: 'Appearance' },
+    label: { ar: 'المظهر', ku: 'ڕووکار', en: 'Theme' },
     dockLabel: { ar: 'المظهر', ku: 'ڕووکار', en: 'Theme' },
     topTitle: { ar: 'المظهر', ku: 'ڕووکار', en: 'Appearance' },
-    caption: {
-      ar: 'تبديل الوضع الليلي والنهاري ونمط عرض البطاقات وألوان الهوية.',
-      ku: 'گۆڕینی دۆخی ڕووناک/تاریک و شێوازی کارتەکان و ڕەنگی فرۆشگا.',
-      en: 'Switch light/dark modes, card grid styles, and brand palettes live.',
-    },
     icon: Palette,
   },
   {
     id: 'qr',
-    label: { ar: 'QR والإحصائيات', ku: 'QR و ئامار', en: 'QR & Stats' },
-    dockLabel: { ar: 'QR', ku: 'QR', en: 'QR' },
-    topTitle: { ar: 'كود QR', ku: 'کۆدی QR', en: 'QR & Analytics' },
-    caption: {
-      ar: 'باركود الطاولات والرابط المباشر مع متابعة الزيارات الأسبوعية.',
-      ku: 'کۆدی QRی مێزەکان و لینکی ڕاستەوخۆ لەگەڵ ئاماری هەفتانە.',
-      en: 'Table QR code, direct menu link, and weekly scan analytics.',
-    },
+    label: { ar: 'QR والإعدادات', ku: 'QR و ڕێکخستن', en: 'QR & Setup' },
+    dockLabel: { ar: 'المزيد', ku: 'زیاتر', en: 'More' },
+    topTitle: { ar: 'كود QR والإعدادات', ku: 'کۆدی QR و ڕێکخستن', en: 'QR & Settings' },
     icon: QrCode,
   },
 ];
 
 type OrderStage = 'new' | 'preparing' | 'ready';
 type OrderKind = 'delivery' | 'table' | 'pickup';
+
+interface DemoCategory {
+  id: string;
+  name: { ar: string; ku: string; en: string };
+  count: number;
+  img: string;
+  visible: boolean;
+}
+
+interface DemoDish {
+  id: string;
+  cat: 'burgers' | 'sides' | 'drinks';
+  name: { ar: string; ku: string; en: string };
+  price: string;
+  hasSizes?: boolean;
+  img: string;
+  visible: boolean;
+}
 
 interface DemoOrder {
   id: string;
@@ -134,87 +133,101 @@ interface DemoOrder {
   stage: OrderStage;
 }
 
-interface DemoDish {
-  id: string;
-  cat: 'burgers' | 'sides' | 'drinks';
-  name: { ar: string; ku: string; en: string };
-  desc: { ar: string; ku: string; en: string };
-  price: string;
-  available: boolean;
-  tone: string;
-  icon: 'burger' | 'flame' | 'coffee';
-}
+const INITIAL_CATEGORIES: DemoCategory[] = [
+  {
+    id: 'cat_burger',
+    name: { ar: 'البرجر', ku: 'بەرگر', en: 'Burgers' },
+    count: 5,
+    img: '/uploads/cap-burger/asset_4.png',
+    visible: true,
+  },
+  {
+    id: 'cat_appetizers',
+    name: { ar: 'المقبلات', ku: 'پێشەکی', en: 'Appetizers' },
+    count: 3,
+    img: '/uploads/cap-burger/asset_10.png',
+    visible: true,
+  },
+  {
+    id: 'cat_drinks',
+    name: { ar: 'مشروبات منعشة', ku: 'خواردنەوەکان', en: 'Fresh Drinks' },
+    count: 4,
+    img: '/uploads/cap-burger/asset_14.png',
+    visible: true,
+  },
+  {
+    id: 'cat_desserts',
+    name: { ar: 'الحلويات', ku: 'شیرینی', en: 'Desserts' },
+    count: 3,
+    img: '/uploads/cap-burger/asset_19.png',
+    visible: false,
+  },
+];
+
+const INITIAL_DISHES: DemoDish[] = [
+  {
+    id: 'cb_1',
+    cat: 'burgers',
+    name: { ar: 'سلطان النار', ku: 'سوڵتانی ئاگر', en: 'Fire Sultan' },
+    price: '8,000',
+    hasSizes: true,
+    img: '/uploads/cap-burger/asset_5.png',
+    visible: true,
+  },
+  {
+    id: 'cb_2',
+    cat: 'burgers',
+    name: { ar: 'ملك الجبنة', ku: 'پاشای پەنیر', en: 'Cheese King' },
+    price: '11,000',
+    img: '/uploads/cap-burger/asset_6.png',
+    visible: true,
+  },
+  {
+    id: 'cb_3',
+    cat: 'burgers',
+    name: { ar: 'دخان الغرب', ku: 'دووکەڵی ڕۆژئاوا', en: 'West Smoke' },
+    price: '8,000',
+    hasSizes: true,
+    img: '/uploads/cap-burger/asset_7.png',
+    visible: true,
+  },
+  {
+    id: 'cb_4',
+    cat: 'sides',
+    name: { ar: 'بطاطا البركان', ku: 'پەتاتەی بورکان', en: 'Volcano Fries' },
+    price: '3,500',
+    img: '/uploads/cap-burger/asset_10.png',
+    visible: true,
+  },
+];
 
 const INITIAL_ORDERS: DemoOrder[] = [
   {
     id: '#1042',
     customer: { ar: 'أحمد كريم', ku: 'ئەحمەد کەریم', en: 'Ahmed Kareem' },
-    itemsSummary: { ar: '2× سماش برغر · 1× فرايز', ku: '٢× سماش بەرگر · ١× فرایز', en: '2× Smash Burger · 1× Fries' },
+    itemsSummary: { ar: '2× سلطان النار · 1× بطاطا البركان', ku: '٢× سوڵتانی ئاگر · ١× پەتاتە', en: '2× Fire Sultan · 1× Fries' },
     kind: 'delivery',
     time: { ar: 'منذ دقيقتين', ku: '٢ خولەک پێش', en: '2m ago' },
-    total: '18,500',
+    total: '19,500',
     stage: 'new',
   },
   {
     id: '#1041',
     customer: { ar: 'طاولة رقم 4', ku: 'مێزی ژمارە ٤', en: 'Table 4' },
-    itemsSummary: { ar: '3× تشيكن كريسبي · 2× موهيتو', ku: '٣× چیکن کریسپی · ٢× مۆهیتۆ', en: '3× Crispy · 2× Mojito' },
+    itemsSummary: { ar: '2× ملك الجبنة · 2× مشروب منعش', ku: '٢× پاشای پەنیر · ٢× خواردنەوە', en: '2× Cheese King · 2× Drinks' },
     kind: 'table',
-    time: { ar: 'منذ 5 دقائق', ku: '٥ خولەک پێش', en: '5m ago' },
+    time: { ar: 'منذ 6 دقائق', ku: '٦ خولەک پێش', en: '6m ago' },
     total: '27,000',
     stage: 'preparing',
   },
   {
     id: '#1040',
     customer: { ar: 'سارة علي', ku: 'سارا عەلی', en: 'Sara Ali' },
-    itemsSummary: { ar: '1× وجبة دبل · صوص خاص', ku: '١× ژەمی دەبڵ · سۆس', en: '1× Double Meal · Sauce' },
+    itemsSummary: { ar: '1× دخان الغرب · صوص خاص', ku: '١× دووکەڵی ڕۆژئاوا · سۆس', en: '1× West Smoke · Sauce' },
     kind: 'pickup',
-    time: { ar: 'منذ 11 دقيقة', ku: '١١ خولەک پێش', en: '11m ago' },
-    total: '12,000',
+    time: { ar: 'منذ 12 دقيقة', ku: '١٢ خولەک پێش', en: '12m ago' },
+    total: '8,000',
     stage: 'ready',
-  },
-];
-
-const INITIAL_DISHES: DemoDish[] = [
-  {
-    id: 'burger',
-    cat: 'burgers',
-    name: { ar: 'دبل سماش برغر', ku: 'دەبڵ سماش بەرگر', en: 'Double Smash Burger' },
-    desc: { ar: 'شريحتان لحم مع جبنة شيدر', ku: 'دوو پارچە گۆشت لەگەڵ پەنیر', en: 'Double patty & cheddar' },
-    price: '9,500',
-    available: true,
-    tone: 'linear-gradient(135deg, #f97316, #dc2626)',
-    icon: 'flame',
-  },
-  {
-    id: 'crispy',
-    cat: 'burgers',
-    name: { ar: 'تشيكن كريسبي كلاسيك', ku: 'چیکن کریسپی', en: 'Crispy Chicken Burger' },
-    desc: { ar: 'صدر دجاج مقرمش وصلصة خاصة', ku: 'مریشکی برژاو بە سۆسی تایبەت', en: 'Crunchy fillet & sauce' },
-    price: '7,500',
-    available: true,
-    tone: 'linear-gradient(135deg, #f59e0b, #ea580c)',
-    icon: 'burger',
-  },
-  {
-    id: 'fries',
-    cat: 'sides',
-    name: { ar: 'ترافل فرايز', ku: 'ترافڵ فرایز', en: 'Truffle Fries' },
-    desc: { ar: 'بطاطا مقرمشة بجبنة البارميزان', ku: 'پەتاتەی برژاو بە پەنیر', en: 'Crispy fries & parmesan' },
-    price: '4,500',
-    available: true,
-    tone: 'linear-gradient(135deg, #eab308, #ca8a04)',
-    icon: 'burger',
-  },
-  {
-    id: 'mojito',
-    cat: 'drinks',
-    name: { ar: 'موهيتو ليمون ونعناع', ku: 'مۆهیتۆ لیمۆ', en: 'Mint Lime Mojito' },
-    desc: { ar: 'مشروب منعش بالثلج والنعناع', ku: 'خواردنەوەی فێنک', en: 'Fresh mint & lime' },
-    price: '3,500',
-    available: false,
-    tone: 'linear-gradient(135deg, #10b981, #059669)',
-    icon: 'coffee',
   },
 ];
 
@@ -241,6 +254,17 @@ const QR_MATRIX: number[] = [
   1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1,
 ];
 
+const MiniSixDotHandle: React.FC = () => (
+  <svg width="10" height="15" viewBox="0 0 14 20" fill="none" aria-hidden="true" style={{ opacity: 0.55, flexShrink: 0 }}>
+    <circle cx="4" cy="4" r="1.8" fill="currentColor" />
+    <circle cx="10" cy="4" r="1.8" fill="currentColor" />
+    <circle cx="4" cy="10" r="1.8" fill="currentColor" />
+    <circle cx="10" cy="10" r="1.8" fill="currentColor" />
+    <circle cx="4" cy="16" r="1.8" fill="currentColor" />
+    <circle cx="10" cy="16" r="1.8" fill="currentColor" />
+  </svg>
+);
+
 interface ExploreShowcaseProps {
   lang: SupportedLanguage;
   homeTheme: 'light' | 'dark';
@@ -256,23 +280,27 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
   const spinCountRef = useRef(0);
   const isSpinningRef = useRef(false);
 
-  // Authentic internal dashboard state inside the phone
+  // Real Dashboard State Inside Phone
   const [phoneDrawerOpen, setPhoneDrawerOpen] = useState(false);
-  const [viewOnlyMode, setViewOnlyMode] = useState(false);
-  const [homeRange, setHomeRange] = useState<'today' | '7d'>('7d');
+  const [categories, setCategories] = useState<DemoCategory[]>(INITIAL_CATEGORIES);
+  const [dishes, setDishes] = useState<DemoDish[]>(INITIAL_DISHES);
+  const [itemCatFilter, setItemCatFilter] = useState<'all' | 'burgers' | 'sides' | 'drinks'>('all');
+  const [statsPeriod, setStatsPeriod] = useState<'day' | 'week' | 'month' | 'all'>('week');
+  const [statsMetric, setStatsMetric] = useState<'orders' | 'sales'>('orders');
   const [orderFilter, setOrderFilter] = useState<'all' | OrderStage>('all');
   const [orders, setOrders] = useState<DemoOrder[]>(INITIAL_ORDERS);
-  const [itemCatFilter, setItemCatFilter] = useState<'all' | 'burgers' | 'sides' | 'drinks'>('all');
-  const [dishes, setDishes] = useState<DemoDish[]>(INITIAL_DISHES);
   const [previewDarkMode, setPreviewDarkMode] = useState(homeTheme === 'dark');
   const [previewSwatchIdx, setPreviewSwatchIdx] = useState(0);
   const [previewLayout, setPreviewLayout] = useState<'grid' | 'list'>('grid');
   const [qrCopied, setQrCopied] = useState(false);
+  const [storeOpen, setStoreOpen] = useState(true);
+  const [waChannelOn, setWaChannelOn] = useState(true);
 
-  // 3D pointer tilt & drag-to-spin physics
+  // 3D pointer tilt & swipe-to-flip physics
   const stageRef = useRef<HTMLDivElement>(null);
-  const dragStartX = useRef<number | null>(null);
-  const dragStartRot = useRef<number>(0);
+  const dragStartRef = useRef<{ x: number; y: number; rot: number } | null>(null);
+  const isSwipingRef = useRef(false);
+  const suppressNextClickRef = useRef(false);
 
   const tiltX = useMotionValue(0);
   const tiltY = useMotionValue(0);
@@ -297,11 +325,11 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
   const isDarkSection = homeTheme === 'dark';
 
   const selectScreen = useCallback(
-    (nextIdx: number) => {
+    (nextIdx: number, dirOverride?: number) => {
       const wrapped = (nextIdx + SCREEN_TABS.length) % SCREEN_TABS.length;
       setPhoneDrawerOpen(false);
       if (wrapped === activeIndex) return;
-      setDirection(wrapped > activeIndex ? 1 : -1);
+      setDirection(dirOverride ?? (wrapped > activeIndex ? 1 : -1));
       setActiveIndex(wrapped);
     },
     [activeIndex]
@@ -311,6 +339,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
     setInteractionSeq((n) => n + 1);
   }, []);
 
+  // Automatic 360° spin + cycling through dashboard pages when idle
   useEffect(() => {
     if (phoneDrawerOpen || isStagePaused) return;
     const timeouts: number[] = [];
@@ -339,7 +368,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
           }, 840)
         );
       },
-      prefersReducedMotion ? 5000 : 4400
+      prefersReducedMotion ? 5200 : 4600
     );
 
     return () => {
@@ -350,13 +379,13 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
   }, [prefersReducedMotion, phoneDrawerOpen, isStagePaused, interactionSeq, dragSpinY]);
 
   const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || dragStartX.current !== null || isSpinningRef.current) return;
+    if (prefersReducedMotion || dragStartRef.current !== null || isSpinningRef.current) return;
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) return;
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    tiltY.set(nx * 16);
-    tiltX.set(-ny * 10);
+    tiltY.set(nx * 14);
+    tiltX.set(-ny * 8);
   };
 
   const handleStageMouseLeave = () => {
@@ -366,34 +395,93 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion) return;
-    const target = e.target as HTMLElement;
-    if (target.closest('button, a')) return;
+    dragStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      rot: dragSpinY.get(),
+    };
+    isSwipingRef.current = false;
     setIsStagePaused(true);
-    dragStartX.current = e.clientX;
-    dragStartRot.current = dragSpinY.get();
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // ignore if unsupported
-    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartX.current === null || prefersReducedMotion) return;
-    const dx = e.clientX - dragStartX.current;
-    dragSpinY.set(dragStartRot.current + dx * 0.85);
+    const start = dragStartRef.current;
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+
+    if (!isSwipingRef.current) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        isSwipingRef.current = true;
+      } else if (Math.abs(dy) > 16) {
+        // User is scrolling vertically inside the phone viewport
+        dragStartRef.current = null;
+        return;
+      }
+    }
+
+    if (isSwipingRef.current && !prefersReducedMotion) {
+      dragSpinY.set(start.rot + dx * 0.55);
+    }
   };
 
-  const handlePointerUp = () => {
-    if (dragStartX.current === null) return;
-    dragStartX.current = null;
-    const current = dragSpinY.get();
-    const snappedTurns = Math.round(current / 360);
-    spinCountRef.current = snappedTurns;
-    dragSpinY.set(snappedTurns * 360);
+  const finishSwipe = (clientX: number, clientY: number) => {
+    const start = dragStartRef.current;
+    if (!start) return;
+    dragStartRef.current = null;
+
+    const dx = clientX - start.x;
+    const dy = clientY - start.y;
+    const swipedHorizontally = isSwipingRef.current || (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy));
+    isSwipingRef.current = false;
+
+    if (swipedHorizontally && Math.abs(dx) >= 36) {
+      suppressNextClickRef.current = true;
+      window.setTimeout(() => {
+        suppressNextClickRef.current = false;
+      }, 220);
+
+      // Swipe right vs left flips forward or backward cleanly
+      const step = isRtl ? (dx > 0 ? 1 : -1) : dx < 0 ? 1 : -1;
+      if (!prefersReducedMotion) {
+        const spinDir = dx >= 0 ? 1 : -1;
+        const nextSpin = spinCountRef.current + spinDir;
+        spinCountRef.current = nextSpin;
+        isSpinningRef.current = true;
+        dragSpinY.set(nextSpin * 360);
+        window.setTimeout(() => {
+          isSpinningRef.current = false;
+        }, 560);
+      }
+      selectScreen(activeIndex + step, step);
+      noteInteraction();
+    } else {
+      dragSpinY.set(spinCountRef.current * 360);
+    }
+
     setIsStagePaused(false);
+  };
+
+  const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (suppressNextClickRef.current) {
+      e.stopPropagation();
+      e.preventDefault();
+      suppressNextClickRef.current = false;
+    }
+  };
+
+  const toggleCategoryVisible = (catId: string) => {
     noteInteraction();
+    setCategories((prev) =>
+      prev.map((c) => (c.id === catId ? { ...c, visible: !c.visible } : c))
+    );
+  };
+
+  const toggleDishVisible = (dishId: string) => {
+    noteInteraction();
+    setDishes((prev) =>
+      prev.map((d) => (d.id === dishId ? { ...d, visible: !d.visible } : d))
+    );
   };
 
   const cycleOrderStage = (orderId: string) => {
@@ -408,13 +496,6 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
     );
   };
 
-  const toggleDishAvailable = (dishId: string) => {
-    noteInteraction();
-    setDishes((prev) =>
-      prev.map((d) => (d.id === dishId ? { ...d, available: !d.available } : d))
-    );
-  };
-
   const handleCopyQrLink = () => {
     noteInteraction();
     setQrCopied(true);
@@ -422,21 +503,21 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
   };
 
   const stageLabel = (stage: OrderStage) => {
-    if (stage === 'new') return tr('طلب جديد', 'نوێ', 'New');
-    if (stage === 'preparing') return tr('قيد التحضير', 'ئامادەکردن', 'Preparing');
-    return tr('جاهز للتسليم', 'ئامادەیە', 'Ready');
+    if (stage === 'new') return tr('جديد', 'نوێ', 'New');
+    if (stage === 'preparing') return tr('قيد التجهيز', 'ئامادەکردن', 'Preparing');
+    return tr('جاهز', 'ئامادە', 'Ready');
   };
 
   const stageColor = (stage: OrderStage) => {
-    if (stage === 'new') return '#059669';
+    if (stage === 'new') return '#EA580C';
     if (stage === 'preparing') return '#D97706';
-    return '#2563EB';
+    return '#10B981';
   };
 
   const kindMeta = (kind: OrderKind) => {
     if (kind === 'delivery') return { label: tr('توصيل', 'گەیاندن', 'Delivery'), Icon: Truck };
-    if (kind === 'table') return { label: tr('طاولة', 'مێز', 'Table'), Icon: UtensilsCrossed };
-    return { label: tr('استلام', 'وەرگرتن', 'Pickup'), Icon: ShoppingBag };
+    if (kind === 'table') return { label: tr('طاولة ٤', 'مێزی ٤', 'Table 4'), Icon: UtensilsCrossed };
+    return { label: tr('استلام', 'وەرگرتن', 'Pickup'), Icon: Store };
   };
 
   const newOrdersCount = orders.filter((o) => o.stage === 'new').length;
@@ -463,11 +544,11 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
     [isRtl, prefersReducedMotion]
   );
 
-  // Polished Inner Dashboard Surface Tokens
-  const shellBg = isDarkSection ? '#0D1318' : '#F3F6FA';
-  const shellCardBg = isDarkSection ? '#151D25' : '#FFFFFF';
-  const shellSoftBg = isDarkSection ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.045)';
-  const shellBorder = isDarkSection ? 'rgba(255,255,255,0.085)' : 'rgba(15,23,42,0.075)';
+  // Authentic Menu Plus Mobile Dashboard Tokens
+  const shellBg = isDarkSection ? '#0B1217' : '#F4F7FA';
+  const shellCardBg = isDarkSection ? '#131C24' : '#FFFFFF';
+  const shellSoftBg = isDarkSection ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.05)';
+  const shellBorder = isDarkSection ? 'rgba(255,255,255,0.085)' : 'rgba(15,23,42,0.08)';
   const shellCardShadow = isDarkSection
     ? '0 2px 8px rgba(0,0,0,0.22)'
     : '0 2px 8px rgba(15,23,42,0.04)';
@@ -476,249 +557,348 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
   const shellBrand = '#0F766E';
   const shellBrandInk = isDarkSection ? '#34D399' : '#0F766E';
 
-  const renderDishIcon = (icon: DemoDish['icon']) => {
-    if (icon === 'flame') return <Flame size={15} color="#FFFFFF" />;
-    if (icon === 'coffee') return <Coffee size={15} color="#FFFFFF" />;
-    return <UtensilsCrossed size={15} color="#FFFFFF" />;
-  };
-
   const renderDashboardScreen = () => {
-    if (activeTab.id === 'overview') {
-      const salesValue = homeRange === 'today' ? '148,000' : '642,500';
-      const ordersValue = homeRange === 'today' ? '14' : '86';
-      const homeBars = homeRange === 'today' ? [30, 52, 74, 60, 88, 96] : [45, 68, 55, 82, 74, 100];
+    // 1. REAL CATEGORIES PAGE (الأقسام)
+    if (activeTab.id === 'categories') {
+      return (
+        <div className="mp-ex3d-dash-page">
+          <div className="mp-ex3d-real-toolbar">
+            <span className="mp-ex3d-real-primary-btn" style={{ background: shellBrand }}>
+              <Plus size={12} />
+              <span>{tr('إضافة قسم', 'بەشی نوێ', 'Add Category')}</span>
+            </span>
+
+            <div className="mp-ex3d-real-tool-end">
+              <span
+                className="mp-ex3d-real-circle-ico"
+                style={{ background: shellCardBg, borderColor: shellBorder, color: shellMuted }}
+                aria-hidden="true"
+              >
+                <Compass size={13} />
+              </span>
+              <div
+                className="mp-ex3d-real-count-pill"
+                style={{ background: shellCardBg, borderColor: shellBorder, color: shellInk }}
+              >
+                <span>{tr('الأقسام', 'بەشەکان', 'Cats')}</span>
+                <strong className="tabular-nums" dir="ltr">
+                  {categories.length}/∞
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <div className="mp-ex3d-dash-list">
+            {categories.map((cat) => (
+              <div
+                key={cat.id}
+                className="mp-ex3d-real-row"
+                style={{
+                  background: shellCardBg,
+                  borderColor: shellBorder,
+                  boxShadow: shellCardShadow,
+                  opacity: cat.visible ? 1 : 0.58,
+                }}
+              >
+                <div className="mp-ex3d-real-row-main">
+                  <span style={{ color: shellMuted, display: 'inline-flex' }}>
+                    <MiniSixDotHandle />
+                  </span>
+                  <img
+                    src={cat.img}
+                    alt={cat.name[lang]}
+                    className="mp-ex3d-real-thumb"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="mp-ex3d-real-row-text">
+                    <strong style={{ color: shellInk }}>{cat.name[lang]}</strong>
+                    <small style={{ color: shellMuted }}>
+                      {cat.count} {tr('أصناف', 'کاڵا', 'items')}
+                      {!cat.visible ? ` · ${tr('مخفي', 'شاراوە', 'Hidden')}` : ''}
+                    </small>
+                  </div>
+                </div>
+
+                <div className="mp-ex3d-real-row-controls">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={cat.visible}
+                    aria-label={cat.name[lang]}
+                    onClick={() => toggleCategoryVisible(cat.id)}
+                    className="mp-ex3d-toggle"
+                    style={{
+                      background: cat.visible
+                        ? '#059669'
+                        : isDarkSection
+                        ? 'rgba(255,255,255,0.16)'
+                        : 'rgba(15,23,42,0.16)',
+                    }}
+                  >
+                    <motion.span
+                      className="mp-ex3d-toggle-thumb"
+                      animate={{ x: cat.visible ? (isRtl ? -14 : 14) : 0 }}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 460, damping: 32 }
+                      }
+                    />
+                  </button>
+
+                  <div className="mp-ex3d-row-mini-icons">
+                    <span
+                      style={{ background: shellSoftBg, color: shellMuted }}
+                      aria-hidden="true"
+                    >
+                      <Clock size={10} />
+                    </span>
+                    <span
+                      style={{ background: shellSoftBg, color: shellMuted }}
+                      aria-hidden="true"
+                    >
+                      <Edit size={10} />
+                    </span>
+                    <span
+                      style={{
+                        background: 'rgba(239,68,68,0.12)',
+                        color: '#EF4444',
+                      }}
+                      aria-hidden="true"
+                    >
+                      <Trash2 size={10} />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // 2. REAL ITEMS PAGE (العناصر — matching the real Dashboard Items list)
+    if (activeTab.id === 'items') {
+      return (
+        <div className="mp-ex3d-dash-page">
+          <div className="mp-ex3d-real-toolbar">
+            <span className="mp-ex3d-real-primary-btn" style={{ background: shellBrand }}>
+              <Plus size={12} />
+              <span>{tr('إضافة عنصر', 'کاڵای نوێ', 'Add Item')}</span>
+            </span>
+
+            <div className="mp-ex3d-real-tool-end">
+              <span
+                className="mp-ex3d-real-circle-ico"
+                style={{ background: shellCardBg, borderColor: shellBorder, color: shellMuted }}
+                aria-hidden="true"
+              >
+                <Compass size={13} />
+              </span>
+              <div
+                className="mp-ex3d-real-count-pill"
+                style={{ background: shellCardBg, borderColor: shellBorder, color: shellInk }}
+              >
+                <span>{tr('العناصر', 'کاڵاکان', 'Items')}</span>
+                <strong className="tabular-nums" dir="ltr">
+                  15/∞
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Real Horizontal Category Tabs */}
+          <div className="mp-ex3d-filter-strip">
+            {(
+              [
+                { id: 'all', label: tr('الكل (15)', 'هەموو (١٥)', 'All (15)') },
+                { id: 'burgers', label: tr('البرجر (5)', 'بەرگر (٥)', 'Burgers (5)') },
+                { id: 'sides', label: tr('المقبلات (3)', 'پێشەکی (٣)', 'Sides (3)') },
+                { id: 'drinks', label: tr('مشروبات (4)', 'خواردنەوە (٤)', 'Drinks (4)') },
+              ] as const
+            ).map((c) => {
+              const active = itemCatFilter === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    noteInteraction();
+                    setItemCatFilter(c.id);
+                  }}
+                  style={{
+                    background: active ? shellBrand : shellCardBg,
+                    borderColor: active ? shellBrand : shellBorder,
+                    color: active ? '#FFFFFF' : shellMuted,
+                  }}
+                >
+                  {c.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mp-ex3d-dash-list">
+            {visibleDishes.map((dish) => (
+              <div
+                key={dish.id}
+                className="mp-ex3d-real-row"
+                style={{
+                  background: shellCardBg,
+                  borderColor: shellBorder,
+                  boxShadow: shellCardShadow,
+                  opacity: dish.visible ? 1 : 0.58,
+                }}
+              >
+                <div className="mp-ex3d-real-row-main">
+                  <span style={{ color: shellMuted, display: 'inline-flex' }}>
+                    <MiniSixDotHandle />
+                  </span>
+                  <img
+                    src={dish.img}
+                    alt={dish.name[lang]}
+                    className="mp-ex3d-real-thumb"
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="mp-ex3d-real-row-text">
+                    <span className="mp-ex3d-inline-edit-chip" style={{ color: shellInk }}>
+                      <strong>{dish.name[lang]}</strong>
+                      <Edit size={9} style={{ opacity: 0.65 }} />
+                    </span>
+                    <span
+                      className="mp-ex3d-inline-price-pill tabular-nums"
+                      style={{
+                        background: shellSoftBg,
+                        borderColor: shellBorder,
+                        color: shellBrandInk,
+                      }}
+                    >
+                      <span>
+                        {dish.hasSizes
+                          ? `${tr('من', 'لە', 'From')} ${dish.price} ${currencyLabel}`
+                          : `${dish.price} ${currencyLabel}`}
+                      </span>
+                      <Edit size={9} style={{ opacity: 0.8 }} />
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mp-ex3d-real-row-controls">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={dish.visible}
+                    aria-label={dish.name[lang]}
+                    onClick={() => toggleDishVisible(dish.id)}
+                    className="mp-ex3d-toggle"
+                    style={{
+                      background: dish.visible
+                        ? '#059669'
+                        : isDarkSection
+                        ? 'rgba(255,255,255,0.16)'
+                        : 'rgba(15,23,42,0.16)',
+                    }}
+                  >
+                    <motion.span
+                      className="mp-ex3d-toggle-thumb"
+                      animate={{ x: dish.visible ? (isRtl ? -14 : 14) : 0 }}
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 460, damping: 32 }
+                      }
+                    />
+                  </button>
+
+                  <div className="mp-ex3d-row-mini-icons">
+                    <span style={{ background: shellSoftBg, color: shellMuted }} aria-hidden="true">
+                      <Edit size={10} />
+                    </span>
+                    <span
+                      style={{ background: 'rgba(239,68,68,0.12)', color: '#EF4444' }}
+                      aria-hidden="true"
+                    >
+                      <Trash2 size={10} />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // 3. REAL STATS PAGE (احصائيات احترافية)
+    if (activeTab.id === 'stats') {
+      const kpisByPeriod = {
+        day: { sales: '148,000', orders: '14', avg: '10,570', visits: '240', delta: '+14%' },
+        week: { sales: '642,500', orders: '86', avg: '19,200', visits: '1,480', delta: '+24%' },
+        month: { sales: '2,890,000', orders: '362', avg: '18,900', visits: '6,210', delta: '+31%' },
+        all: { sales: '14,420,000', orders: '1,840', avg: '18,400', visits: '28,900', delta: '+42%' },
+      }[statsPeriod];
+
+      const bars =
+        statsMetric === 'orders'
+          ? [
+              { d: tr('س', 'ش', 'S'), v: 46 },
+              { d: tr('ح', '١', 'S'), v: 64 },
+              { d: tr('ن', '٢', 'M'), v: 55 },
+              { d: tr('ث', '٣', 'T'), v: 82 },
+              { d: tr('ر', '٤', 'W'), v: 70 },
+              { d: tr('خ', '٥', 'T'), v: 94 },
+              { d: tr('ج', 'هـ', 'F'), v: 100 },
+            ]
+          : [
+              { d: tr('س', 'ش', 'S'), v: 52 },
+              { d: tr('ح', '١', 'S'), v: 58 },
+              { d: tr('ن', '٢', 'M'), v: 72 },
+              { d: tr('ث', '٣', 'T'), v: 78 },
+              { d: tr('ر', '٤', 'W'), v: 86 },
+              { d: tr('خ', '٥', 'T'), v: 91 },
+              { d: tr('ج', 'هـ', 'F'), v: 100 },
+            ];
 
       return (
         <div className="mp-ex3d-dash-page">
-          {/* Store Welcome Card */}
-          <div
-            className="mp-ex3d-welcome-card"
-            style={{
-              background: shellCardBg,
-              borderColor: shellBorder,
-              boxShadow: shellCardShadow,
-            }}
-          >
-            <div className="mp-ex3d-welcome-top">
-              <div className="mp-ex3d-dash-store-logo" style={{ borderColor: shellBrandInk }}>
-                <Flame size={18} color="#FFFFFF" />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="mp-ex3d-dash-store-name" style={{ color: shellInk }}>
-                  {tr('كاب برغر', 'کاپ بەرگر', 'Cap Burger')}
-                </div>
-                <div className="mp-ex3d-dash-plan" style={{ color: shellMuted }}>
-                  {tr('الباقة:', 'پاکێج:', 'Plan:')}{' '}
-                  <strong style={{ color: shellBrandInk }}>
-                    {tr('الاحترافية', 'پڕۆفیشناڵ', 'Pro')}
-                  </strong>
-                  {' · '}
-                  <span>{tr('نشط الآن', 'چالاکە', 'Active')}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="mp-ex3d-readiness-wrap">
-              <div className="mp-ex3d-readiness-row" style={{ color: shellMuted }}>
-                <span>{tr('جاهزية المتجر', 'ئامادەیی فرۆشگا', 'Store Readiness')}</span>
-                <strong className="tabular-nums" style={{ color: shellBrandInk }}>
-                  96%
-                </strong>
-              </div>
-              <div className="mp-ex3d-readiness-track" style={{ background: shellSoftBg }}>
-                <div className="mp-ex3d-readiness-fill" style={{ background: shellBrandInk }} />
-              </div>
-            </div>
-          </div>
-
-          {/* 2-Column Daily Shortcuts */}
-          <div className="mp-ex3d-dash-sec-head" style={{ color: shellInk }}>
-            {tr('اختصارات يومية', 'کورتەبڕی ڕۆژانە', 'Daily Shortcuts')}
-          </div>
-          <div className="mp-ex3d-shortcuts-grid">
-            <button
-              type="button"
-              onClick={() => {
-                noteInteraction();
-                selectScreen(1);
-              }}
-              className="mp-ex3d-shortcut-tile"
-              style={{
-                background: shellCardBg,
-                borderColor: shellBorder,
-                boxShadow: shellCardShadow,
-              }}
-            >
-              <span
-                className="mp-ex3d-tile-ico"
-                style={{ background: 'rgba(15,118,110,0.12)', color: shellBrandInk }}
-              >
-                <ShoppingBag size={14} />
-              </span>
-              <span className="mp-ex3d-tile-body">
-                <span className="mp-ex3d-tile-lbl" style={{ color: shellInk }}>
-                  {tr('الطلبات', 'داواکاری', 'Orders')}
-                </span>
-                {newOrdersCount > 0 && (
-                  <span
-                    className="mp-ex3d-tile-count tabular-nums"
-                    style={{ background: shellBrand }}
-                  >
-                    {newOrdersCount}
-                  </span>
-                )}
-              </span>
-              <ArrowUpRight size={12} style={{ color: shellMuted, flexShrink: 0 }} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                noteInteraction();
-                selectScreen(2);
-              }}
-              className="mp-ex3d-shortcut-tile"
-              style={{
-                background: shellCardBg,
-                borderColor: shellBorder,
-                boxShadow: shellCardShadow,
-              }}
-            >
-              <span
-                className="mp-ex3d-tile-ico"
-                style={{ background: 'rgba(14,165,233,0.12)', color: '#0EA5E9' }}
-              >
-                <UtensilsCrossed size={14} />
-              </span>
-              <span className="mp-ex3d-tile-body">
-                <span className="mp-ex3d-tile-lbl" style={{ color: shellInk }}>
-                  {tr('العناصر', 'کاڵاکان', 'Items')}
-                </span>
-              </span>
-              <ArrowUpRight size={12} style={{ color: shellMuted, flexShrink: 0 }} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                noteInteraction();
-                selectScreen(3);
-              }}
-              className="mp-ex3d-shortcut-tile"
-              style={{
-                background: shellCardBg,
-                borderColor: shellBorder,
-                boxShadow: shellCardShadow,
-              }}
-            >
-              <span
-                className="mp-ex3d-tile-ico"
-                style={{ background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}
-              >
-                <Palette size={14} />
-              </span>
-              <span className="mp-ex3d-tile-body">
-                <span className="mp-ex3d-tile-lbl" style={{ color: shellInk }}>
-                  {tr('المظهر', 'ڕووکار', 'Theme')}
-                </span>
-              </span>
-              <ArrowUpRight size={12} style={{ color: shellMuted, flexShrink: 0 }} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                noteInteraction();
-                setViewOnlyMode((v) => !v);
-              }}
-              className="mp-ex3d-shortcut-tile"
-              style={{
-                background: viewOnlyMode ? 'rgba(245,158,11,0.12)' : shellCardBg,
-                borderColor: viewOnlyMode ? 'rgba(245,158,11,0.4)' : shellBorder,
-                boxShadow: shellCardShadow,
-              }}
-            >
-              <span
-                className="mp-ex3d-tile-ico"
-                style={{
-                  background: viewOnlyMode ? 'rgba(245,158,11,0.18)' : 'rgba(245,158,11,0.12)',
-                  color: '#D97706',
-                }}
-              >
-                <Eye size={14} />
-              </span>
-              <span className="mp-ex3d-tile-body">
-                <span className="mp-ex3d-tile-lbl" style={{ color: shellInk }}>
-                  {tr('وضع العرض', 'تەنها پیشاندان', 'View Only')}
-                </span>
-              </span>
-              <span
-                className="mp-ex3d-mini-switch"
-                style={{
-                  background: viewOnlyMode
-                    ? '#D97706'
-                    : isDarkSection
-                    ? 'rgba(255,255,255,0.18)'
-                    : 'rgba(15,23,42,0.16)',
-                }}
-              >
-                <span
-                  style={{
-                    transform: viewOnlyMode
-                      ? `translateX(${isRtl ? '-10px' : '10px'})`
-                      : 'translateX(0)',
+          {/* Period Switcher */}
+          <div className="mp-ex3d-filter-strip">
+            {(
+              [
+                { id: 'day', label: tr('اليوم', 'ئەمڕۆ', 'Today') },
+                { id: 'week', label: tr('أسبوعي', 'هەفتانە', 'Weekly') },
+                { id: 'month', label: tr('شهري', 'مانگانە', 'Monthly') },
+                { id: 'all', label: tr('الكل', 'هەموو', 'All Time') },
+              ] as const
+            ).map((p) => {
+              const active = statsPeriod === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    noteInteraction();
+                    setStatsPeriod(p.id);
                   }}
-                />
-              </span>
-            </button>
+                  style={{
+                    background: active ? shellBrand : shellCardBg,
+                    borderColor: active ? shellBrand : shellBorder,
+                    color: active ? '#FFFFFF' : shellMuted,
+                  }}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Analytics Summary + Mini Live Chart */}
-          <div className="mp-ex3d-analytics-head">
-            <span className="mp-ex3d-dash-sec-head" style={{ color: shellInk, margin: 0 }}>
-              {tr('إحصائيات المبيعات', 'ئاماری فرۆش', 'Sales Overview')}
-            </span>
-            <div
-              className="mp-ex3d-range-pills"
-              style={{ background: shellSoftBg, borderColor: shellBorder }}
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  noteInteraction();
-                  setHomeRange('today');
-                }}
-                style={{
-                  background: homeRange === 'today' ? shellBrand : 'transparent',
-                  color: homeRange === 'today' ? '#FFFFFF' : shellMuted,
-                }}
-              >
-                {tr('اليوم', 'ئەمڕۆ', 'Today')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  noteInteraction();
-                  setHomeRange('7d');
-                }}
-                style={{
-                  background: homeRange === '7d' ? shellBrand : 'transparent',
-                  color: homeRange === '7d' ? '#FFFFFF' : shellMuted,
-                }}
-              >
-                {tr('7 أيام', '٧ ڕۆژ', '7 Days')}
-              </button>
-            </div>
-          </div>
-
+          {/* 2x2 KPI Grid */}
           <div className="mp-ex3d-kpi-grid">
             <div
               className="mp-ex3d-dash-kpi"
-              style={{
-                background: shellCardBg,
-                borderColor: shellBorder,
-                boxShadow: shellCardShadow,
-              }}
+              style={{ background: shellCardBg, borderColor: shellBorder, boxShadow: shellCardShadow }}
             >
               <div className="mp-ex3d-dash-kpi-top">
                 <span
@@ -728,11 +908,11 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                   <Wallet size={12} />
                 </span>
                 <span className="mp-ex3d-kpi-delta tabular-nums">
-                  <TrendingUp size={10} /> +18%
+                  <TrendingUp size={10} /> {kpisByPeriod.delta}
                 </span>
               </div>
               <div className="mp-ex3d-dash-kpi-val tabular-nums" style={{ color: shellInk }}>
-                {salesValue} <small style={{ color: shellMuted }}>{currencyLabel}</small>
+                {kpisByPeriod.sales} <small style={{ color: shellMuted }}>{currencyLabel}</small>
               </div>
               <div className="mp-ex3d-dash-kpi-lbl" style={{ color: shellMuted }}>
                 {tr('إجمالي المبيعات', 'کۆی فرۆش', 'Total Sales')}
@@ -741,11 +921,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
 
             <div
               className="mp-ex3d-dash-kpi"
-              style={{
-                background: shellCardBg,
-                borderColor: shellBorder,
-                boxShadow: shellCardShadow,
-              }}
+              style={{ background: shellCardBg, borderColor: shellBorder, boxShadow: shellCardShadow }}
             >
               <div className="mp-ex3d-dash-kpi-top">
                 <span
@@ -759,47 +935,118 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                 </span>
               </div>
               <div className="mp-ex3d-dash-kpi-val tabular-nums" style={{ color: shellInk }}>
-                {ordersValue}
+                {kpisByPeriod.orders}
               </div>
               <div className="mp-ex3d-dash-kpi-lbl" style={{ color: shellMuted }}>
-                {tr('طلبات نشطة ومكتملة', 'داواکارییەکان', 'Active & Done')}
+                {tr('عدد الطلبات', 'ژمارەی داواکاری', 'Total Orders')}
               </div>
             </div>
           </div>
 
-          {/* Mini Activity Strip */}
+          {/* Chart Card */}
           <div
-            className="mp-ex3d-home-spark-card"
-            style={{
-              background: shellCardBg,
-              borderColor: shellBorder,
-              boxShadow: shellCardShadow,
-            }}
+            className="mp-ex3d-chart-card"
+            style={{ background: shellCardBg, borderColor: shellBorder, boxShadow: shellCardShadow }}
           >
-            <div className="mp-ex3d-home-spark-meta">
-              <div className="mp-ex3d-home-spark-lbl" style={{ color: shellMuted }}>
-                {tr('متوسط قيمة الطلب', 'تێکڕای داواکاری', 'Avg. Order Value')}
+            <div className="mp-ex3d-chart-top">
+              <div>
+                <strong style={{ color: shellInk }}>
+                  {statsMetric === 'orders'
+                    ? tr('حركة الطلبات', 'جوڵەی داواکاری', 'Orders Trend')
+                    : tr('نمو المبيعات', 'گەشەی فرۆش', 'Revenue Trend')}
+                </strong>
+                <span style={{ color: shellMuted }}>
+                  {tr('زيارات المنيو:', 'سەردانی مینیۆ:', 'Visits:')} {kpisByPeriod.visits}
+                </span>
               </div>
-              <div className="mp-ex3d-home-spark-val tabular-nums" style={{ color: shellInk }}>
-                19,200 <small style={{ color: shellMuted }}>{currencyLabel}</small>
+              <div
+                className="mp-ex3d-range-pills"
+                style={{ background: shellSoftBg, borderColor: shellBorder }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    noteInteraction();
+                    setStatsMetric('orders');
+                  }}
+                  style={{
+                    background: statsMetric === 'orders' ? shellBrand : 'transparent',
+                    color: statsMetric === 'orders' ? '#FFFFFF' : shellMuted,
+                  }}
+                >
+                  {tr('الطلبات', 'داواکاری', 'Orders')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    noteInteraction();
+                    setStatsMetric('sales');
+                  }}
+                  style={{
+                    background: statsMetric === 'sales' ? shellBrand : 'transparent',
+                    color: statsMetric === 'sales' ? '#FFFFFF' : shellMuted,
+                  }}
+                >
+                  {tr('المبيعات', 'فرۆش', 'Sales')}
+                </button>
               </div>
             </div>
-            <div className="mp-ex3d-home-spark-bars" aria-hidden="true">
-              {homeBars.map((h, idx) => (
-                <span
-                  key={idx}
-                  style={{
-                    height: `${h}%`,
-                    background: idx === homeBars.length - 1 ? shellBrandInk : shellSoftBg,
-                  }}
-                />
+
+            <div className="mp-ex3d-chart-bars">
+              {bars.map((b, i) => (
+                <div key={i} className="mp-ex3d-chart-col">
+                  <div className="mp-ex3d-chart-bar-wrap">
+                    <motion.span
+                      className="mp-ex3d-chart-bar"
+                      initial={prefersReducedMotion ? false : { scaleY: 0.15, opacity: 0.4 }}
+                      animate={{ scaleY: 1, opacity: i === bars.length - 1 ? 1 : 0.6 }}
+                      transition={{
+                        duration: 0.4,
+                        delay: prefersReducedMotion ? 0 : i * 0.035,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                      style={{
+                        height: `${b.v}%`,
+                        transformOrigin: 'bottom',
+                        background: i === bars.length - 1 ? shellBrandInk : shellMuted,
+                      }}
+                    />
+                  </div>
+                  <span className="mp-ex3d-chart-day" style={{ color: shellMuted }}>
+                    {b.d}
+                  </span>
+                </div>
               ))}
             </div>
+          </div>
+
+          {/* Top Selling Item Row */}
+          <div
+            className="mp-ex3d-top-dish-card"
+            style={{ background: shellCardBg, borderColor: shellBorder, boxShadow: shellCardShadow }}
+          >
+            <img
+              src="/uploads/cap-burger/asset_5.png"
+              alt={tr('سلطان النار', 'سوڵتانی ئاگر', 'Fire Sultan')}
+              className="mp-ex3d-real-thumb"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+            />
+            <div className="mp-ex3d-real-row-text">
+              <strong style={{ color: shellInk }}>
+                {tr('الأكثر طلباً: سلطان النار', 'پڕفرۆشترین: سوڵتانی ئاگر', 'Top Dish: Fire Sultan')}
+              </strong>
+              <small style={{ color: shellMuted }}>
+                {tr('متوسط الفاتورة', 'تێکڕای وەسڵ', 'Avg. Ticket')}: {kpisByPeriod.avg} {currencyLabel}
+              </small>
+            </div>
+            <span className="mp-ex3d-kpi-delta tabular-nums">38×</span>
           </div>
         </div>
       );
     }
 
+    // 4. REAL ORDERS PAGE (الطلبات)
     if (activeTab.id === 'orders') {
       return (
         <div className="mp-ex3d-dash-page">
@@ -808,7 +1055,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
               [
                 { id: 'all', label: tr(`الكل (${orders.length})`, `هەموو (${orders.length})`, `All (${orders.length})`) },
                 { id: 'new', label: tr('جديد', 'نوێ', 'New') },
-                { id: 'preparing', label: tr('تحضير', 'ئامادەکردن', 'Prep') },
+                { id: 'preparing', label: tr('تجهيز', 'ئامادەکردن', 'Prep') },
                 { id: 'ready', label: tr('جاهز', 'ئامادە', 'Ready') },
               ] as const
             ).map((f) => {
@@ -910,102 +1157,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
       );
     }
 
-    if (activeTab.id === 'items') {
-      return (
-        <div className="mp-ex3d-dash-page">
-          <div className="mp-ex3d-items-topbar">
-            <div className="mp-ex3d-filter-strip" style={{ flex: 1 }}>
-              {(
-                [
-                  { id: 'all', label: tr('الكل', 'هەموو', 'All') },
-                  { id: 'burgers', label: tr('برغر', 'بەرگر', 'Burgers') },
-                  { id: 'sides', label: tr('مقبلات', 'پێشەکی', 'Sides') },
-                  { id: 'drinks', label: tr('مشروبات', 'خواردنەوە', 'Drinks') },
-                ] as const
-              ).map((c) => {
-                const active = itemCatFilter === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => {
-                      noteInteraction();
-                      setItemCatFilter(c.id);
-                    }}
-                    style={{
-                      background: active ? shellBrand : shellCardBg,
-                      borderColor: active ? shellBrand : shellBorder,
-                      color: active ? '#FFFFFF' : shellMuted,
-                    }}
-                  >
-                    {c.label}
-                  </button>
-                );
-              })}
-            </div>
-            <span className="mp-ex3d-add-mini" style={{ background: shellBrand }}>
-              <Plus size={13} />
-            </span>
-          </div>
-
-          <div className="mp-ex3d-dash-list">
-            {visibleDishes.map((dish) => (
-              <div
-                key={dish.id}
-                className="mp-ex3d-real-item"
-                style={{
-                  background: shellCardBg,
-                  borderColor: shellBorder,
-                  boxShadow: shellCardShadow,
-                  opacity: dish.available ? 1 : 0.62,
-                }}
-              >
-                <div className="mp-ex3d-item-thumb" style={{ background: dish.tone }}>
-                  {renderDishIcon(dish.icon)}
-                </div>
-
-                <div className="mp-ex3d-item-body">
-                  <strong style={{ color: shellInk }}>{dish.name[lang]}</strong>
-                  <small style={{ color: shellMuted }}>{dish.desc[lang]}</small>
-                  <span className="tabular-nums" style={{ color: shellBrandInk }}>
-                    {dish.price} {currencyLabel}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={dish.available}
-                  aria-label={dish.name[lang]}
-                  onClick={() => toggleDishAvailable(dish.id)}
-                  className="mp-ex3d-toggle"
-                  style={{
-                    background: dish.available
-                      ? '#059669'
-                      : isDarkSection
-                      ? 'rgba(255,255,255,0.16)'
-                      : 'rgba(15,23,42,0.16)',
-                  }}
-                >
-                  <motion.span
-                    className="mp-ex3d-toggle-thumb"
-                    animate={{
-                      x: dish.available ? (isRtl ? -14 : 14) : 0,
-                    }}
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 460, damping: 32 }
-                    }
-                  />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    }
-
+    // 5. REAL APPEARANCE PAGE (المظهر)
     if (activeTab.id === 'appearance') {
       const previewBg = previewDarkMode ? '#0F1419' : '#FFFFFF';
       const previewCard = previewDarkMode ? '#18212A' : '#F8FAFC';
@@ -1119,9 +1271,13 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
           >
             <div className="mp-ex3d-estore-cover" style={{ background: activeSwatch.color }}>
               <div className="mp-ex3d-estore-brand">
-                <span className="mp-ex3d-estore-avatar">
-                  <Flame size={14} color={activeSwatch.color} />
-                </span>
+                <img
+                  src="/uploads/cap-burger/logo.jpg"
+                  alt="Cap Burger"
+                  className="mp-ex3d-estore-avatar-img"
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                />
                 <div>
                   <strong>{tr('كاب برغر', 'کاپ بەرگر', 'Cap Burger')}</strong>
                   <small>{tr('مفتوح · توصيل 25 د', 'کراوەیە · ٢٥ خولەک', 'Open · 25m delivery')}</small>
@@ -1135,8 +1291,8 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
               }`}
             >
               {[
-                { n: tr('سماش برغر', 'سماش بەرگر', 'Smash Burger'), p: '9,500' },
-                { n: tr('ترافل فرايز', 'ترافڵ فرایز', 'Truffle Fries'), p: '4,500' },
+                { n: tr('سلطان النار', 'سوڵتانی ئاگر', 'Fire Sultan'), p: '8,000' },
+                { n: tr('ملك الجبنة', 'پاشای پەنیر', 'Cheese King'), p: '11,000' },
               ].map((item, idx) => (
                 <div
                   key={idx}
@@ -1170,67 +1326,9 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
       );
     }
 
-    // QR & Stats
-    const bars = [
-      { d: tr('س', 'ش', 'S'), v: 44 },
-      { d: tr('ح', '١', 'S'), v: 62 },
-      { d: tr('ن', '٢', 'M'), v: 52 },
-      { d: tr('ث', '٣', 'T'), v: 80 },
-      { d: tr('ر', '٤', 'W'), v: 68 },
-      { d: tr('خ', '٥', 'T'), v: 92 },
-      { d: tr('ج', 'هـ', 'F'), v: 100 },
-    ];
+    // 6. REAL QR & SETTINGS PAGE (كود QR والإعدادات)
     return (
       <div className="mp-ex3d-dash-page">
-        <div
-          className="mp-ex3d-chart-card"
-          style={{
-            background: shellCardBg,
-            borderColor: shellBorder,
-            boxShadow: shellCardShadow,
-          }}
-        >
-          <div className="mp-ex3d-chart-top">
-            <div>
-              <strong style={{ color: shellInk }}>
-                {tr('زيارات المنيو (1,480)', 'سەردانی مینیۆ (١,٤٨٠)', 'Menu Visits (1,480)')}
-              </strong>
-              <span style={{ color: shellMuted }}>
-                {tr('آخر 7 أيام', '٧ ڕۆژی ڕابردوو', 'Last 7 days')}
-              </span>
-            </div>
-            <span className="mp-ex3d-kpi-delta tabular-nums">
-              <TrendingUp size={10} /> +38%
-            </span>
-          </div>
-          <div className="mp-ex3d-chart-bars">
-            {bars.map((b, i) => (
-              <div key={i} className="mp-ex3d-chart-col">
-                <div className="mp-ex3d-chart-bar-wrap">
-                  <motion.span
-                    className="mp-ex3d-chart-bar"
-                    initial={prefersReducedMotion ? false : { scaleY: 0.15, opacity: 0.4 }}
-                    animate={{ scaleY: 1, opacity: i === bars.length - 1 ? 1 : 0.6 }}
-                    transition={{
-                      duration: 0.45,
-                      delay: prefersReducedMotion ? 0 : i * 0.04,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                    style={{
-                      height: `${b.v}%`,
-                      transformOrigin: 'bottom',
-                      background: i === bars.length - 1 ? shellBrandInk : shellMuted,
-                    }}
-                  />
-                </div>
-                <span className="mp-ex3d-chart-day" style={{ color: shellMuted }}>
-                  {b.d}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
         <div
           className="mp-ex3d-qr-card"
           style={{
@@ -1250,7 +1348,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
             ))}
           </div>
           <div className="mp-ex3d-qr-meta">
-            <strong style={{ color: shellInk }}>menuplus.io/cap-burger</strong>
+            <strong style={{ color: shellInk }}>menuplus.io/cap</strong>
             <button
               type="button"
               onClick={handleCopyQrLink}
@@ -1269,6 +1367,83 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
             </button>
           </div>
         </div>
+
+        {/* Real Quick Settings Rows */}
+        <div
+          className="mp-ex3d-real-row"
+          style={{ background: shellCardBg, borderColor: shellBorder, boxShadow: shellCardShadow }}
+        >
+          <div className="mp-ex3d-real-row-text">
+            <strong style={{ color: shellInk }}>
+              {tr('حالة استقبال الطلبات', 'دۆخی وەرگرتنی داواکاری', 'Accepting Orders')}
+            </strong>
+            <small style={{ color: shellMuted }}>
+              {storeOpen ? tr('مفتوح الآن', 'کراوەیە', 'Open now') : tr('مغلق مؤقتاً', 'داخراوە', 'Paused')}
+            </small>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={storeOpen}
+            aria-label={tr('حالة استقبال الطلبات', 'دۆخی وەرگرتنی داواکاری', 'Accepting Orders')}
+            onClick={() => {
+              noteInteraction();
+              setStoreOpen((v) => !v);
+            }}
+            className="mp-ex3d-toggle"
+            style={{
+              background: storeOpen
+                ? '#059669'
+                : isDarkSection
+                ? 'rgba(255,255,255,0.16)'
+                : 'rgba(15,23,42,0.16)',
+            }}
+          >
+            <motion.span
+              className="mp-ex3d-toggle-thumb"
+              animate={{ x: storeOpen ? (isRtl ? -14 : 14) : 0 }}
+              transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 460, damping: 32 }}
+            />
+          </button>
+        </div>
+
+        <div
+          className="mp-ex3d-real-row"
+          style={{ background: shellCardBg, borderColor: shellBorder, boxShadow: shellCardShadow }}
+        >
+          <div className="mp-ex3d-real-row-text">
+            <strong style={{ color: shellInk }}>
+              {tr('استلام الطلبات عبر واتساب', 'داواکاری لە ڕێگەی واتسئاپ', 'WhatsApp Orders')}
+            </strong>
+            <small style={{ color: shellMuted }}>
+              {tr('تحويل فوري لرسالة الطلب', 'ناردنی ڕاستەوخۆ', 'Instant WhatsApp checkout')}
+            </small>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={waChannelOn}
+            aria-label={tr('واتساب', 'واتسئاپ', 'WhatsApp')}
+            onClick={() => {
+              noteInteraction();
+              setWaChannelOn((v) => !v);
+            }}
+            className="mp-ex3d-toggle"
+            style={{
+              background: waChannelOn
+                ? '#059669'
+                : isDarkSection
+                ? 'rgba(255,255,255,0.16)'
+                : 'rgba(15,23,42,0.16)',
+            }}
+          >
+            <motion.span
+              className="mp-ex3d-toggle-thumb"
+              animate={{ x: waChannelOn ? (isRtl ? -14 : 14) : 0 }}
+              transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 460, damping: 32 }}
+            />
+          </button>
+        </div>
       </div>
     );
   };
@@ -1280,7 +1455,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
       aria-labelledby="explore-section-heading"
     >
       <div className="w">
-        {/* Ultra-Simple Editorial Header */}
+        {/* Clean Section Title */}
         <div className="mp-ex3d-head">
           <h2 id="explore-section-heading" className="mp-ex3d-title">
             <Ml7Text
@@ -1295,16 +1470,9 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
               isRtl={isRtl}
             />
           </h2>
-          <p className="mp-ex3d-sub">
-            {tr(
-              'جرّب لوحة تحكم متجرك مباشرة من شاشة الهاتف ودوّر العرض 360°.',
-              'پەڕەی کۆنترۆڵی فرۆشگاکەت لەناو مۆبایلەکە تاقیبکەرەوە و ٣٦٠° بیسووڕێنە.',
-              'Interact directly with the real dashboard screens inside a 360° device.'
-            )}
-          </p>
         </div>
 
-        {/* 3D Interactive Minimal Black Smartphone Stage */}
+        {/* 3D Interactive Minimal Matte Black Smartphone Stage (Swipe Left/Right to Flip Views) */}
         <div
           ref={stageRef}
           className="mp-ex3d-stage"
@@ -1315,13 +1483,12 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
           onMouseLeave={handleStageMouseLeave}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
+          onPointerUp={(e) => finishSwipe(e.clientX, e.clientY)}
+          onPointerCancel={(e) => finishSwipe(e.clientX, e.clientY)}
+          onClickCapture={handleClickCapture}
         >
-          {/* Subtle Ambient Glow */}
           <div className="mp-ex3d-aura" aria-hidden="true" />
 
-          {/* Floating + 3D Rotating Minimal Matte Black Phone */}
           <motion.div
             className="mp-ex3d-float"
             animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
@@ -1343,12 +1510,14 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                     }
               }
             >
-              {/* Minimal Flush Side Buttons */}
-              <span className="mp-ex3d-btn-power" aria-hidden="true" />
-              <span className="mp-ex3d-btn-vol1" aria-hidden="true" />
-              <span className="mp-ex3d-btn-vol2" aria-hidden="true" />
+              {/* 3D Brushed Burgundy Titanium Midframe Spine Layers */}
+              <span className="mp-ex3d-spine" style={{ transform: 'translateZ(4px)' }} aria-hidden="true" />
+              <span className="mp-ex3d-spine" style={{ transform: 'translateZ(2px)' }} aria-hidden="true" />
+              <span className="mp-ex3d-spine" style={{ transform: 'translateZ(0px)' }} aria-hidden="true" />
+              <span className="mp-ex3d-spine" style={{ transform: 'translateZ(-2px)' }} aria-hidden="true" />
+              <span className="mp-ex3d-spine" style={{ transform: 'translateZ(-4px)' }} aria-hidden="true" />
 
-              {/* FRONT FACE: Minimal Matte Black Phone */}
+              {/* FRONT FACE: Real iPhone 18 Pro Burgundy Bezel + Live Dashboard UI */}
               <div className="mp-ex3d-face mp-ex3d-front">
                 <div
                   className="mp-ex3d-screen"
@@ -1356,12 +1525,9 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                     backgroundColor: shellBg,
                   }}
                 >
-                  {/* Clean Status Bar & Minimal Dynamic Cutout */}
+                  {/* Clean Status Bar Flanking Real Dynamic Island */}
                   <div className="mp-ex3d-statusbar" style={{ color: shellInk }}>
                     <span className="tabular-nums mp-ex3d-time">9:41</span>
-                    <div className="mp-ex3d-island" aria-hidden="true">
-                      <span className="mp-ex3d-island-lens" />
-                    </div>
                     <div className="mp-ex3d-status-icons" aria-hidden="true">
                       <Wifi size={11} />
                       <span className="mp-ex3d-battery">
@@ -1370,14 +1536,14 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                     </div>
                   </div>
 
-                  {/* Authentic Menu Plus Dashboard Topbar */}
+                  {/* Authentic Menu Plus Mobile Dashboard Topbar */}
                   <div
                     className="mp-ex3d-dash-topbar"
                     dir={isRtl ? 'rtl' : 'ltr'}
                     style={{
                       background: isDarkSection
-                        ? 'rgba(13, 19, 24, 0.86)'
-                        : 'rgba(255, 255, 255, 0.88)',
+                        ? 'rgba(11, 18, 23, 0.88)'
+                        : 'rgba(255, 255, 255, 0.9)',
                       borderBottomColor: shellBorder,
                     }}
                   >
@@ -1410,7 +1576,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                         type="button"
                         onClick={() => {
                           noteInteraction();
-                          selectScreen(4);
+                          selectScreen(5);
                         }}
                         aria-label={tr('مشاركة المنيو', 'هاوبەشکردنی مینیۆ', 'Share menu')}
                         className="mp-ex3d-topbar-ico"
@@ -1426,7 +1592,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                         type="button"
                         onClick={() => {
                           noteInteraction();
-                          selectScreen(3);
+                          selectScreen(4);
                         }}
                         className="mp-ex3d-topbar-eye"
                         style={{ background: shellBrand }}
@@ -1437,7 +1603,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                     </div>
                   </div>
 
-                  {/* Interactive Slide-Over Navigation Drawer Inside Phone */}
+                  {/* Authentic Slide-Over Navigation Drawer Inside Phone */}
                   <AnimatePresence>
                     {phoneDrawerOpen && (
                       <motion.div
@@ -1457,7 +1623,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                           transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                           onClick={(e) => e.stopPropagation()}
                           style={{
-                            background: isDarkSection ? '#141B22' : '#FFFFFF',
+                            background: isDarkSection ? '#131C24' : '#FFFFFF',
                             borderInlineEndColor: shellBorder,
                           }}
                         >
@@ -1497,30 +1663,14 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                           </div>
 
                           <div className="mp-ex3d-drawer-nav">
-                            {[
-                              { idx: 0, label: SCREEN_TABS[0].topTitle[lang], Icon: Home },
-                              {
-                                idx: 4,
-                                label: tr('احصائيات احترافية', 'ئاماری پڕۆفیشناڵ', 'Analytics'),
-                                Icon: BarChart3,
-                              },
-                              { idx: 2, label: SCREEN_TABS[2].topTitle[lang], Icon: UtensilsCrossed },
-                              {
-                                idx: 1,
-                                label: SCREEN_TABS[1].topTitle[lang],
-                                Icon: ShoppingBag,
-                                badge: newOrdersCount,
-                              },
-                              { idx: 3, label: SCREEN_TABS[3].topTitle[lang], Icon: Palette },
-                              { idx: 4, label: tr('كود QR', 'کۆدی QR', 'QR Code'), Icon: QrCode },
-                            ].map((item, i) => {
-                              const active = item.idx === activeIndex && i !== 1;
-                              const NavIco = item.Icon;
+                            {SCREEN_TABS.map((tab, i) => {
+                              const active = i === activeIndex;
+                              const NavIco = tab.icon;
                               return (
                                 <button
-                                  key={i}
+                                  key={tab.id}
                                   type="button"
-                                  onClick={() => selectScreen(item.idx)}
+                                  onClick={() => selectScreen(i)}
                                   className={`mp-ex3d-drawer-link${active ? ' is-on' : ''}`}
                                   style={{
                                     background: active ? `${shellBrand}1A` : 'transparent',
@@ -1528,18 +1678,22 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                                   }}
                                 >
                                   <NavIco size={13} />
-                                  <span style={{ flex: 1 }}>{item.label}</span>
-                                  {item.badge && item.badge > 0 ? (
+                                  <span style={{ flex: 1 }}>{tab.topTitle[lang]}</span>
+                                  {tab.id === 'orders' && newOrdersCount > 0 ? (
                                     <span
                                       className="mp-ex3d-tile-count tabular-nums"
                                       style={{ background: shellBrand }}
                                     >
-                                      {item.badge}
+                                      {newOrdersCount}
                                     </span>
                                   ) : null}
                                 </button>
                               );
                             })}
+                            <div className="mp-ex3d-drawer-static" style={{ color: shellMuted }}>
+                              <Home size={13} />
+                              <span>{tr('الصفحة الرئيسية', 'سەرەکی', 'Home')}</span>
+                            </div>
                             <div className="mp-ex3d-drawer-static" style={{ color: shellMuted }}>
                               <GitBranch size={13} />
                               <span>{tr('عدة أفرع', 'چەندین لق', 'Branches')}</span>
@@ -1554,7 +1708,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                     )}
                   </AnimatePresence>
 
-                  {/* Animated Active Dashboard Screen */}
+                  {/* Animated Active Real Dashboard Screen */}
                   <div className="mp-ex3d-viewport" dir={isRtl ? 'rtl' : 'ltr'}>
                     <AnimatePresence mode="wait" custom={direction} initial={false}>
                       <motion.div
@@ -1576,12 +1730,12 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                     </AnimatePresence>
                   </div>
 
-                  {/* Labeled Screen Switcher Bar at Bottom of Phone */}
+                  {/* Labeled Screen Switcher Dock inside Phone */}
                   <div
-                    className="mp-ex3d-dock"
+                    className="mp-ex3d-dock mp-ex3d-dock-6"
                     style={{
                       background: isDarkSection
-                        ? 'rgba(13, 19, 24, 0.96)'
+                        ? 'rgba(11, 18, 23, 0.96)'
                         : 'rgba(255, 255, 255, 0.96)',
                       borderTopColor: shellBorder,
                     }}
@@ -1606,7 +1760,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                           }}
                         >
                           <span className="mp-ex3d-dock-ico-wrap">
-                            <Icon size={14} strokeWidth={active ? 2.3 : 1.8} />
+                            <Icon size={13} strokeWidth={active ? 2.3 : 1.8} />
                             {tab.id === 'orders' && newOrdersCount > 0 && (
                               <span
                                 className="mp-ex3d-dock-dot"
@@ -1626,7 +1780,7 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                     className="mp-ex3d-home-bar"
                     style={{
                       background: isDarkSection
-                        ? 'rgba(13, 19, 24, 0.96)'
+                        ? 'rgba(11, 18, 23, 0.96)'
                         : 'rgba(255, 255, 255, 0.96)',
                     }}
                     aria-hidden="true"
@@ -1640,92 +1794,58 @@ export const ExploreShowcase: React.FC<ExploreShowcaseProps> = React.memo(({ lan
                     />
                   </div>
                 </div>
+
+                {/* Real iPhone 18 Pro Front Bezel & Dynamic Island Overlay (transparent screen cutout) */}
+                <img
+                  src="/assets/aistudio/iphone_18_pro_front_bezel.webp"
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="mp-ex3d-front-frame"
+                />
               </div>
 
-              {/* BACK FACE: Minimal Matte Black Backplate */}
+              {/* BACK FACE: Real iPhone 18 Pro Max Burgundy Backplate */}
               <div className="mp-ex3d-face mp-ex3d-back" aria-hidden="true">
-                <div className="mp-ex3d-back-cam">
-                  <span className="mp-ex3d-cam-lens" />
-                  <span className="mp-ex3d-cam-lens" />
-                  <span className="mp-ex3d-cam-flash" />
-                </div>
-
-                <div className="mp-ex3d-back-brand">
-                  <span>Menu+</span>
-                </div>
+                <img
+                  src="/assets/aistudio/iphone_18_pro_back.webp"
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  className="mp-ex3d-back-frame"
+                />
               </div>
             </motion.div>
           </motion.div>
         </div>
 
-        {/* Improved Section Navigation & Controls Under Phone */}
+        {/* Clean Page Indicator Dots Under Phone */}
         <div className="mp-ex3d-controls">
-          <div className="mp-ex3d-nav-deck">
-            <button
-              type="button"
-              onClick={() => {
-                noteInteraction();
-                selectScreen(activeIndex - 1);
-              }}
-              aria-label={tr('الشاشة السابقة', 'شاشەی پێشوو', 'Previous screen')}
-              className="mp-ex3d-nav-step-btn"
-            >
-              {isRtl ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-              <span>{tr('السابق', 'پێشوو', 'Prev')}</span>
-            </button>
-
-            <div
-              className="mp-ex3d-step-dots"
-              role="group"
-              aria-label={tr('مؤشر الصفحات', 'ئاماژەدەری پەڕەکان', 'Page indicator')}
-            >
-              {SCREEN_TABS.map((tab, idx) => {
-                const active = idx === activeIndex;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      noteInteraction();
-                      selectScreen(idx);
-                    }}
-                    aria-label={tab.label[lang]}
-                    title={tab.label[lang]}
-                    className={`mp-ex3d-step-dot${active ? ' is-active' : ''}`}
-                  />
-                );
-              })}
-              <span className="mp-ex3d-step-counter tabular-nums">
-                {activeIndex + 1}/{SCREEN_TABS.length}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                noteInteraction();
-                selectScreen(activeIndex + 1);
-              }}
-              aria-label={tr('الشاشة التالية', 'شاشەی داهاتوو', 'Next screen')}
-              className="mp-ex3d-nav-step-btn"
-            >
-              <span>{tr('التالي', 'داهاتوو', 'Next')}</span>
-              {isRtl ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
-            </button>
+          <div
+            className="mp-ex3d-step-dots"
+            role="group"
+            aria-label={tr('مؤشر الصفحات', 'ئاماژەدەری پەڕەکان', 'Page indicator')}
+          >
+            {SCREEN_TABS.map((tab, idx) => {
+              const active = idx === activeIndex;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    noteInteraction();
+                    selectScreen(idx);
+                  }}
+                  aria-label={tab.label[lang]}
+                  title={tab.label[lang]}
+                  className={`mp-ex3d-step-dot${active ? ' is-active' : ''}`}
+                />
+              );
+            })}
+            <span className="mp-ex3d-step-counter tabular-nums">
+              {activeIndex + 1}/{SCREEN_TABS.length}
+            </span>
           </div>
-
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={activeTab.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
-              transition={{ duration: 0.18 }}
-              className="mp-ex3d-caption"
-            >
-              {activeTab.caption[lang]}
-            </motion.p>
-          </AnimatePresence>
         </div>
       </div>
     </section>

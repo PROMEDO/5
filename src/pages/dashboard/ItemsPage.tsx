@@ -123,6 +123,7 @@ export const ItemsPage: React.FC = () => {
     openBatchModal,
     handleSaveItem,
     handleQuickUpdateItemPrice,
+    handleQuickUpdateItemName,
     handleDeleteItem,
     handleBatchAddItems,
     handleEditItem,
@@ -139,6 +140,8 @@ export const ItemsPage: React.FC = () => {
   const compassInputRef = useRef<HTMLInputElement>(null);
   const [quickPriceItemId, setQuickPriceItemId] = useState<string | null>(null);
   const [quickPriceDraft, setQuickPriceDraft] = useState<string>('');
+  const [quickNameItemId, setQuickNameItemId] = useState<string | null>(null);
+  const [quickNameDraft, setQuickNameDraft] = useState<string>('');
   const [showMediaLibrary, setShowMediaLibrary] = useState(false);
   const [scheduleModalItem, setScheduleModalItem] = useState<MenuItem | null>(null);
   const [scheduleDraft, setScheduleDraft] = useState<AvailabilitySchedule>(() =>
@@ -1724,7 +1727,81 @@ export const ItemsPage: React.FC = () => {
                 </div>
 
                 <div className="mp-item-info">
-                  <div className="mp-item-title">{item.n}</div>
+                  <div className="mp-item-title">
+                    {quickNameItemId === item.id ? (
+                      <div
+                        className="mp-item-quick-name"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <input
+                          type="text"
+                          autoFocus
+                          value={quickNameDraft}
+                          onChange={(e) => setQuickNameDraft(e.target.value)}
+                          onBlur={async () => {
+                            const trimmed = quickNameDraft.trim();
+                            if (!trimmed || trimmed === String(item.n || '').trim()) {
+                              setQuickNameItemId(null);
+                              return;
+                            }
+                            if (await handleQuickUpdateItemName(item, trimmed)) {
+                              setQuickNameItemId(null);
+                            }
+                          }}
+                          onKeyDown={async (e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              if (await handleQuickUpdateItemName(item, quickNameDraft)) {
+                                setQuickNameItemId(null);
+                              }
+                            } else if (e.key === 'Escape') {
+                              e.preventDefault();
+                              setQuickNameItemId(null);
+                            }
+                          }}
+                          aria-label={`تعديل سريع لاسم ${item.n}`}
+                        />
+                        <button
+                          type="button"
+                          className="mp-item-quick-save"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={async () => {
+                            if (await handleQuickUpdateItemName(item, quickNameDraft)) {
+                              setQuickNameItemId(null);
+                            }
+                          }}
+                          title="تأكيد الاسم"
+                          aria-label="تأكيد الاسم"
+                        >
+                          <Check size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="mp-item-quick-cancel"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => setQuickNameItemId(null)}
+                          title="إلغاء"
+                          aria-label="إلغاء تعديل الاسم"
+                        >
+                          <X size={13} />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="mp-item-name-btn"
+                        onClick={() => {
+                          setQuickPriceItemId(null);
+                          setQuickNameItemId(item.id);
+                          setQuickNameDraft(item.n || '');
+                        }}
+                        title="اضغط للتعديل السريع على الاسم"
+                      >
+                        <span>{item.n}</span>
+                        <Edit size={12} style={{ opacity: 0.8, flexShrink: 0 }} />
+                      </button>
+                    )}
+                  </div>
 
                   <div className="mp-item-price-wrap">
 
@@ -1746,6 +1823,8 @@ export const ItemsPage: React.FC = () => {
                             if (await handleQuickUpdateItemPrice(item, Number(quickPriceDraft))) {
                               setQuickPriceItemId(null);
                             }
+                          } else {
+                            setQuickPriceItemId(null);
                           }
                         }}
                         onKeyDown={async (e) => {
@@ -1764,6 +1843,7 @@ export const ItemsPage: React.FC = () => {
                       <button
                         type="button"
                         className="mp-item-quick-save"
+                        onMouseDown={(e) => e.preventDefault()}
                         onClick={async () => {
                           if (await handleQuickUpdateItemPrice(item, Number(quickPriceDraft))) {
                             setQuickPriceItemId(null);
@@ -1777,6 +1857,7 @@ export const ItemsPage: React.FC = () => {
                       <button
                         type="button"
                         className="mp-item-quick-cancel"
+                        onMouseDown={(e) => e.preventDefault()}
                         onClick={() => setQuickPriceItemId(null)}
                         title="إلغاء"
                       >
@@ -1789,6 +1870,7 @@ export const ItemsPage: React.FC = () => {
                         type="button"
                         className="mp-item-price-btn"
                         onClick={() => {
+                          setQuickNameItemId(null);
                           setQuickPriceItemId(item.id);
                           setQuickPriceDraft(String(item.pr ?? 0));
                         }}

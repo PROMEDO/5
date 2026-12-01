@@ -121,7 +121,7 @@ const MCP_TOOLS_CATALOG = [
     inputSchema: {
       type: 'object',
       properties: {
-        slug: { type: 'string', description: 'Store slug, e.g. cap-burger.' },
+        slug: { type: 'string', description: 'Store slug, e.g. cap.' },
       },
       required: ['slug'],
     },
@@ -650,9 +650,10 @@ function buildMarkdownDocument(
   if (publicStores.length > 0) {
     lines.push('## Live Menus');
     for (const r of publicStores) {
+      const rawSlug = sanitizeSubdomainValue(String(r.slug || r.subdomain || ''));
       const slug =
-        sanitizeSubdomainValue(String(r.slug || r.subdomain || '')) ||
-        (r.id === 'demo' ? 'cap-burger' : String(r.id || ''));
+        (r.id === 'demo' && (!rawSlug || rawSlug === 'cap-burger') ? 'cap' : rawSlug) ||
+        (r.id === 'demo' ? 'cap' : String(r.id || ''));
       lines.push(`- [${String(r.n || slug)}](${origin}/${encodeURIComponent(slug)})`);
     }
     lines.push('');
@@ -1147,9 +1148,10 @@ async function injectSeoMetaIntoHtml(
           '@type': 'ItemList',
           name: 'متاجر ومطاعم تستخدم Menu Plus',
           itemListElement: publicStores.map((r, idx) => {
+            const rawSlug = sanitizeSubdomainValue(String(r.slug || r.subdomain || ''));
             const slug =
-              sanitizeSubdomainValue(String(r.slug || r.subdomain || '')) ||
-              (r.id === 'demo' ? 'cap-burger' : String(r.id || ''));
+              (r.id === 'demo' && (!rawSlug || rawSlug === 'cap-burger') ? 'cap' : rawSlug) ||
+              (r.id === 'demo' ? 'cap' : String(r.id || ''));
             return {
               '@type': 'ListItem',
               position: idx + 1,
@@ -1173,9 +1175,10 @@ async function injectSeoMetaIntoHtml(
         })),
         faqs: faqList,
         stores: publicStores.map((r) => {
+          const rawSlug = sanitizeSubdomainValue(String(r.slug || r.subdomain || ''));
           const slug =
-            sanitizeSubdomainValue(String(r.slug || r.subdomain || '')) ||
-            (r.id === 'demo' ? 'cap-burger' : String(r.id || ''));
+            (r.id === 'demo' && (!rawSlug || rawSlug === 'cap-burger') ? 'cap' : rawSlug) ||
+            (r.id === 'demo' ? 'cap' : String(r.id || ''));
           return {
             name: String(r.n || slug),
             href: `${origin}/${encodeURIComponent(slug)}`,
@@ -1290,8 +1293,8 @@ async function injectSeoMetaIntoHtml(
       if (targetRid) {
         const restRec = allData[`restaurants/${targetRid}`] as Record<string, unknown> | undefined;
         const dbSlug = sanitizeSubdomainValue(String(restRec?.slug || restRec?.subdomain || ''));
-        if (dbSlug) resolvedSlug = dbSlug;
-        else if (targetRid === 'demo' && !resolvedSlug) resolvedSlug = 'cap-burger';
+        if (dbSlug) resolvedSlug = targetRid === 'demo' && dbSlug === 'cap-burger' ? 'cap' : dbSlug;
+        else if (targetRid === 'demo' && !resolvedSlug) resolvedSlug = 'cap';
       }
 
       const { logo, name } = getRestaurantRecordForPwa(allData, targetRid);
@@ -1448,9 +1451,10 @@ export function createSeoAndMcpRouter(baseDomain: string): Router {
           .map(([k, v]) => {
             const r = v as Record<string, unknown>;
             const rid = String(r.id || k.slice('restaurants/'.length));
+            const rawSlug = sanitizeSubdomainValue(String(r.slug || r.subdomain || ''));
             const slug =
-              sanitizeSubdomainValue(String(r.slug || r.subdomain || '')) ||
-              (rid === 'demo' ? 'cap-burger' : rid);
+              (rid === 'demo' && (!rawSlug || rawSlug === 'cap-burger') ? 'cap' : rawSlug) ||
+              (rid === 'demo' ? 'cap' : rid);
             return {
               id: rid,
               name: String(r.n || slug),
@@ -1483,7 +1487,7 @@ export function createSeoAndMcpRouter(baseDomain: string): Router {
       }
 
       if (toolName === 'get_menu_details') {
-        const slugArg = String(args.slug || 'cap-burger').trim();
+        const slugArg = String(args.slug || 'cap').trim();
         const family = resolvePublicMenuFamily(allData, slugArg);
         if (!family) {
           return res.json({
@@ -1717,9 +1721,10 @@ export function createSeoAndMcpRouter(baseDomain: string): Router {
           ? [
               '## Public Storefronts',
               ...publicStores.map((r) => {
+                const rawSlug = sanitizeSubdomainValue(String(r.slug || r.subdomain || ''));
                 const slug =
-                  sanitizeSubdomainValue(String(r.slug || r.subdomain || '')) ||
-                  (r.id === 'demo' ? 'cap-burger' : String(r.id || ''));
+                  (r.id === 'demo' && (!rawSlug || rawSlug === 'cap-burger') ? 'cap' : rawSlug) ||
+                  (r.id === 'demo' ? 'cap' : String(r.id || ''));
                 return `- [${String(r.n || slug)}](${origin}/${encodeURIComponent(slug)})`;
               }),
               '',
@@ -1810,7 +1815,8 @@ export function createSeoAndMcpRouter(baseDomain: string): Router {
       const buckets = getSnapshotBuckets(allData);
 
       const demoRest = buckets.restaurants.get('demo');
-      const demoSlug = sanitizeSubdomainValue(String(demoRest?.slug || '')) || 'cap-burger';
+      const rawDemoSlug = sanitizeSubdomainValue(String(demoRest?.slug || ''));
+      const demoSlug = !rawDemoSlug || rawDemoSlug === 'cap-burger' ? 'cap' : rawDemoSlug;
       const entries: Array<{
         loc: string;
         lastmod: string;
@@ -1975,7 +1981,7 @@ function isSubdomainSelfMenuPath(
     (restSlug && cleanTarget === restSlug) ||
     (restSub && cleanTarget === restSub) ||
     targetSlugOrId === subRest.id ||
-    (subRest.id === 'demo' && cleanTarget === 'cap-burger')
+    (subRest.id === 'demo' && (cleanTarget === 'cap' || cleanTarget === 'cap-burger'))
   ) {
     return true;
   }

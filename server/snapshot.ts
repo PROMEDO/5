@@ -183,7 +183,7 @@ export function resolveRestaurantEntryByIdOrSlug(
   const bySlug = buckets.restaurantsBySlug.get(normalized);
   if (bySlug) return bySlug;
 
-  if (normalized === 'cap-burger' || normalized === 'demo') {
+  if (normalized === 'cap' || normalized === 'cap-burger' || normalized === 'demo') {
     const demo = buckets.restaurants.get('demo');
     if (demo) {
       return { rid: 'demo', rest: demo };
@@ -282,9 +282,10 @@ export function resolvePublicMenuFamily(
     }
   }
 
+  const rawSlug = sanitizeSubdomainValue(String(rest.slug || rest.subdomain || ''));
   const slug =
-    sanitizeSubdomainValue(String(rest.slug || rest.subdomain || '')) ||
-    (rid === 'demo' ? 'cap-burger' : '');
+    (rid === 'demo' && (!rawSlug || rawSlug === 'cap-burger') ? 'cap' : rawSlug) ||
+    (rid === 'demo' ? 'cap' : '');
 
   return {
     rid,
@@ -318,8 +319,8 @@ export function resolvePublicHomeRecords(allData: Record<string, unknown>): Reco
     records['restaurants/demo'] = {
       id: clean.id || 'demo',
       n: clean.n || 'Cap Burger',
-      slug: clean.slug || 'cap-burger',
-      subdomain: clean.subdomain || 'cap-burger',
+      slug: !clean.slug || clean.slug === 'cap-burger' ? 'cap' : clean.slug,
+      subdomain: !clean.subdomain || clean.subdomain === 'cap-burger' ? 'cap' : clean.subdomain,
       projectType: clean.projectType || 'restaurant',
       currency: clean.currency || 'د.ع',
       done: clean.done ?? 1,

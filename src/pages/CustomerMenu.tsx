@@ -1922,7 +1922,9 @@ const PublicMenuContent: React.FC<PublicMenuContentProps> = ({
     items: OrderItem[];
     channel?: 'both' | 'telegram' | 'whatsapp' | 'app';
     unlistedArea?: boolean;
+    dbError?: string;
   } | null>(null);
+  const [menuDbErrorNotice, setMenuDbErrorNotice] = useState('');
 
   // Rating Form State
   const [revName, setRevName] = useState('');
@@ -2700,6 +2702,7 @@ const PublicMenuContent: React.FC<PublicMenuContentProps> = ({
     }
 
     setIsSubmittingOrder(true);
+    setMenuDbErrorNotice('');
     try {
       const targetWaPhone = rest?.ph || rest?.social?.whatsapp || '';
       const orderId = uid();
@@ -2838,7 +2841,22 @@ const PublicMenuContent: React.FC<PublicMenuContentProps> = ({
         status: 'pending',
       };
 
-      const savedOrder: Order = await putItemAndSync<Order>(`orders/${orderId}`, orderPayload);
+      let savedOrder: Order | null = null;
+      let dbErrorMsg = '';
+      try {
+        savedOrder = await putItemAndSync<Order>(`orders/${orderId}`, orderPayload);
+      } catch (dbErr) {
+        dbErrorMsg =
+          dbErr instanceof Error && dbErr.message
+            ? dbErr.message
+            : 'تعذر حفظ الطلب في قاعدة البيانات';
+        setMenuDbErrorNotice(dbErrorMsg);
+        try {
+          putItem(`orders/${orderId}`, orderPayload);
+        } catch {
+          // ignore local fallback error
+        }
+      }
 
       const resolvedOrderSeq =
         Number(savedOrder?.orderSeq || savedOrder?.seq || 0) || fallbackOrderSeq;
@@ -2951,7 +2969,10 @@ const PublicMenuContent: React.FC<PublicMenuContentProps> = ({
         true
       );
 
-      const waUrl = (useWhatsapp || isUnlistedDeliveryArea) && targetWaPhone ? waLink(targetWaPhone, lines.join('\n')) : '';
+      const waUrl =
+        (useWhatsapp || isUnlistedDeliveryArea || Boolean(dbErrorMsg)) && targetWaPhone
+          ? waLink(targetWaPhone, lines.join('\n'))
+          : '';
 
       // Directly trigger WhatsApp in new tab without window.open when WhatsApp channel is active or area needs cashier confirmation
       if (waUrl) {
@@ -2993,12 +3014,17 @@ const PublicMenuContent: React.FC<PublicMenuContentProps> = ({
         items: orderItems,
         channel: orderChannel,
         unlistedArea: isUnlistedDeliveryArea,
+        dbError: dbErrorMsg || undefined,
       });
       setCart([]);
       setCheckoutTriedSubmit(false);
       setCheckoutStep('done');
       showToast(
-        isUnlistedDeliveryArea
+        dbErrorMsg
+          ? `خطأ في قاعدة البيانات: ${dbErrorMsg}${
+              waUrl ? ' — تم المتابعة وإرسال الطلب للواتساب' : ''
+            }`
+          : isUnlistedDeliveryArea
           ? 'تم تسجيل طلبك — تواصل مع الكاشير عبر الواتساب لتأكيد التوصيل والسعر ✓'
           : orderChannel === 'telegram'
           ? 'تم إرسال الطلب مباشرة إلى المتجر وتيليجرام ✓'
@@ -3146,6 +3172,50 @@ const PublicMenuContent: React.FC<PublicMenuContentProps> = ({
           }}
         >
           {addons.announcementBar.text}
+        </div>
+      )}
+
+      {menuDbErrorNotice && (
+        <div
+          role="alert"
+          style={{
+            background: 'rgba(220, 38, 38, 0.12)',
+            borderBottom: '1px solid rgba(220, 38, 38, 0.28)',
+            color: '#991b1b',
+            padding: '10px 14px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+            fontSize: '12.5px',
+            lineHeight: 1.5,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+            <AlertTriangle size={16} style={{ color: '#dc2626', flexShrink: 0 }} />
+            <span style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
+              تنبيه قاعدة البيانات: {menuDbErrorNotice} — تم تحويل الطلب عبر الواتساب.
+            </span>
+          </div>
+          <button
+            type="button"
+            aria-label="إغلاق إشعار الخطأ"
+            onClick={() => setMenuDbErrorNotice('')}
+            style={{
+              minWidth: '32px',
+              minHeight: '32px',
+              display: 'grid',
+              placeItems: 'center',
+              borderRadius: '8px',
+              border: '1px solid rgba(220, 38, 38, 0.24)',
+              background: 'rgba(255, 255, 255, 0.72)',
+              color: '#991b1b',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <X size={15} />
+          </button>
         </div>
       )}
 
@@ -6953,10 +7023,16 @@ const PublicMenuContent: React.FC<PublicMenuContentProps> = ({
                   <Check size={30} />
                 </div>
                 <h3 style={{ margin: '0 0 6px', fontSize: '20px', fontWeight: 800, color: 'var(--pm-ink)' }}>
-                  تم إرسال طلبك #{lastOrderSummary.orderSeq || lastOrderSummary.id.slice(-5)} بنجاح!
+                  {lastOrderSummary.dbError
+                    ? `تم تحويل طلبك #${lastOrderSummary.orderSeq || lastOrderSummary.id.slice(-5)} للواتساب`
+                    : `تم إرسال طلبك #${lastOrderSummary.orderSeq || lastOrderSummary.id.slice(-5)} بنجاح!`}
                 </h3>
                 <p style={{ margin: '0 0 18px', fontSize: '13.5px', color: 'var(--pm-muted)', lineHeight: 1.55 }}>
-                  {lastOrderSummary.unlistedArea
+                  {lastOrderSummary.dbError
+                    ? lastOrderSummary.waUrl
+                      ? 'حدث خطأ في حفظ الطلب بقاعدة البيانات، ولكن تم المتابعة وتجهيز رسالة الواتساب لإرسال طلبك بنجاح.'
+                      : 'حدث خطأ في حفظ الطلب بقاعدة البيانات، يرجى التواصل مباشرة مع المتجر لتأكيد طلبك.'
+                    : lastOrderSummary.unlistedArea
                     ? 'تم تسجيل طلبك، يرجى التواصل مع الكاشير عبر الواتساب الآن للتحقق من التوصيل لمنطقتك وتحديد سعر التوصيل.'
                     : lastOrderSummary.channel === 'telegram'
                     ? 'تم تسجيل طلبك وإرساله مباشرة إلى المتجر وتيليجرام بنجاح.'
@@ -6964,6 +7040,34 @@ const PublicMenuContent: React.FC<PublicMenuContentProps> = ({
                     ? 'تم تسجيل طلبك وإرساله مباشرة إلى لوحة تحكم المتجر بنجاح.'
                     : `تم تسجيل طلبك في لوحة تحكم ${isEstore ? 'المتجر' : 'المطعم'}، ويمكنك إعادة فتح رسالة الواتساب في أي وقت.`}
                 </p>
+
+                {lastOrderSummary.dbError && (
+                  <div
+                    role="alert"
+                    style={{
+                      background: 'rgba(220, 38, 38, 0.1)',
+                      border: '1px solid rgba(220, 38, 38, 0.3)',
+                      borderRadius: '14px',
+                      padding: '12px 14px',
+                      marginBottom: '14px',
+                      textAlign: 'start',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '10px',
+                      color: '#b91c1c',
+                    }}
+                  >
+                    <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: '2px', color: '#dc2626' }} />
+                    <div style={{ fontSize: '12.5px', lineHeight: 1.55, minWidth: 0 }}>
+                      <div style={{ fontWeight: 800, marginBottom: '2px' }}>
+                        إشعار خطأ في قاعدة البيانات
+                      </div>
+                      <div style={{ overflowWrap: 'anywhere', opacity: 0.92 }}>
+                        {lastOrderSummary.dbError}
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <div
                   style={{
@@ -7007,7 +7111,8 @@ const PublicMenuContent: React.FC<PublicMenuContentProps> = ({
 
                 {lastOrderSummary.waUrl &&
                   ((lastOrderSummary.channel !== 'telegram' && lastOrderSummary.channel !== 'app') ||
-                    lastOrderSummary.unlistedArea) && (
+                    lastOrderSummary.unlistedArea ||
+                    Boolean(lastOrderSummary.dbError)) && (
                   <a
                     href={lastOrderSummary.waUrl}
                     target="_blank"

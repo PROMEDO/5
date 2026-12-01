@@ -89,8 +89,8 @@ export function getWebMcpToolDefinitions(): WebMcpToolDefinition[] {
           stores: [
             {
               name: 'Cap Burger',
-              slug: 'cap-burger',
-              url: `${origin}/cap-burger`,
+              slug: 'cap',
+              url: `${origin}/cap`,
               type: 'restaurant',
             },
           ],
@@ -106,14 +106,14 @@ export function getWebMcpToolDefinitions(): WebMcpToolDefinition[] {
         properties: {
           slug: {
             type: 'string',
-            description: 'The store URL slug (for example: cap-burger).',
+            description: 'The store URL slug (for example: cap).',
           },
         },
         required: ['slug'],
       },
       annotations: { readOnlyHint: true },
       execute: async (input) => {
-        const rawSlug = String(input?.slug || 'cap-burger').trim().replace(/^\/+/, '');
+        const rawSlug = String(input?.slug || 'cap').trim().replace(/^\/+/, '');
         const resolved = resolveRestaurantByIdOrSlug(rawSlug);
         const target = resolved?.slug || rawSlug;
         const res = await fetch(`/api/public/menu/${encodeURIComponent(target)}`);

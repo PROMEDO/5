@@ -30,7 +30,7 @@ const CAP_BURGER_INITIAL_PASSWORD_HASH =
 
 export const DEMO_TOTERS_RESTAURANT_SEED: Record<string, unknown> = {
   id: 'demo',
-  slug: 'cap-burger',
+  slug: 'cap',
   demoVersion: 'cap_burger_menux_v15',
   n: 'كاب برجر',
   tagline: 'اللي جرّب، فهم',
@@ -883,9 +883,12 @@ export async function ensureDemoTotersDefaultInStore(): Promise<boolean> {
       force: isDbDriver,
     });
 
+    const existingSlug = String(existingDemo?.slug || '').trim().toLowerCase();
     const needsMigration =
       !existingDemo ||
       existingDemo.demoVersion !== 'cap_burger_menux_v15' ||
+      existingSlug === 'cap-burger' ||
+      !existingSlug ||
       !migrationFlag;
 
     if (!needsMigration) {
@@ -935,6 +938,20 @@ export async function ensureDemoTotersDefaultInStore(): Promise<boolean> {
         }
       : undefined;
 
+    const existingHome = await getInternalStoreItem<Record<string, unknown>>('settings/home', {
+      force: isDbDriver,
+    }).catch(() => undefined);
+    const existingHero =
+      existingHome?.hero && typeof existingHome.hero === 'object'
+        ? (existingHome.hero as Record<string, unknown>)
+        : undefined;
+    const rawCta1Link = String(existingHero?.cta1Link || '').trim();
+    const shouldNormalizeHomeCta =
+      Boolean(existingHome && existingHero) &&
+      (rawCta1Link === '/cap-burger' ||
+        rawCta1Link === 'cap-burger' ||
+        /^https?:\/\/(www\.)?menuplus\.io\/cap-burger\/?$/i.test(rawCta1Link));
+
     const putPayload: Record<string, unknown> = {
       [DEMO_MENUX_MIGRATION_KEY]: { appliedAt: Date.now(), version: 15 },
       'restaurants/demo': {
@@ -942,8 +959,19 @@ export async function ensureDemoTotersDefaultInStore(): Promise<boolean> {
         ...DEMO_TOTERS_RESTAURANT_SEED,
         ...(updatedAddons ? { addons: updatedAddons } : {}),
         id: 'demo',
-        slug: 'cap-burger',
+        slug: 'cap',
       },
+      ...(shouldNormalizeHomeCta && existingHome && existingHero
+        ? {
+            'settings/home': {
+              ...existingHome,
+              hero: {
+                ...existingHero,
+                cta1Link: '/cap',
+              },
+            },
+          }
+        : {}),
     };
 
     for (const cat of DEMO_MENUX_CATS_SEED) {

@@ -213,9 +213,9 @@ export const HomePageEditorSection: React.FC<HomePageEditorSectionProps> = ({
             lead: heroLead || 'أطلق متجرك الآن واستقبل الطلبات',
             cta1: (draftHome.hero?.cta1 ?? 'جرّب المنيو الآن').trim() || 'جرّب المنيو الآن',
             cta1Link:
-              (['/menu/demo', '/demo', '#demo', '#menu-demo', 'demo', ''].includes((draftHome.hero?.cta1Link || '').trim().toLowerCase())
-                ? '/cap-burger'
-                : (draftHome.hero?.cta1Link || '/cap-burger').trim()) || '/cap-burger',
+              (['/menu/demo', '/demo', '#demo', '#menu-demo', 'demo', '/cap-burger', 'cap-burger', ''].includes((draftHome.hero?.cta1Link || '').trim().toLowerCase())
+                ? '/cap'
+                : (draftHome.hero?.cta1Link || '/cap').trim()) || '/cap',
             cta1Visible: draftHome.hero?.cta1Visible !== false,
           },
           services: {
@@ -716,7 +716,7 @@ export const HomePageEditorSection: React.FC<HomePageEditorSectionProps> = ({
                           title: 'المنيو الأذكى بالعراق لمتجرك أو مطعمك',
                           lead: 'أطلق متجرك الآن واستقبل الطلبات',
                           cta1: 'جرّب المنيو الآن',
-                          cta1Link: '/cap-burger',
+                          cta1Link: '/cap',
                           cta1Visible: true,
                         },
                       })
@@ -747,9 +747,9 @@ export const HomePageEditorSection: React.FC<HomePageEditorSectionProps> = ({
                   <input
                     dir="ltr"
                     value={
-                      ['/menu/demo', '/demo', '#demo', '#menu-demo', 'demo'].includes((draftHome.hero?.cta1Link || '').trim().toLowerCase())
-                        ? '/cap-burger'
-                        : (draftHome.hero?.cta1Link ?? '/cap-burger')
+                      ['/menu/demo', '/demo', '#demo', '#menu-demo', 'demo', '/cap-burger', 'cap-burger'].includes((draftHome.hero?.cta1Link || '').trim().toLowerCase())
+                        ? '/cap'
+                        : (draftHome.hero?.cta1Link ?? '/cap')
                     }
                     onChange={(e) =>
                       setDraftHome({
@@ -757,7 +757,7 @@ export const HomePageEditorSection: React.FC<HomePageEditorSectionProps> = ({
                         hero: { ...draftHome.hero, cta1Link: e.target.value },
                       })
                     }
-                    placeholder="/cap-burger"
+                    placeholder="/cap"
                   />
                 </label>
               </div>

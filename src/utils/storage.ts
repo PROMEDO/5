@@ -482,7 +482,7 @@ export const DEFAULT_HOME: HomeSettings = {
     title: 'المنيو الأذكى بالعراق لمتجرك أو مطعمك',
     lead: 'أطلق متجرك الآن واستقبل الطلبات',
     cta1: 'جرّب المنيو الآن',
-    cta1Link: '/cap-burger',
+    cta1Link: '/cap',
     cta1Visible: true,
     cta2: 'معاينة المنيو التجريبي',
   },
@@ -1546,7 +1546,7 @@ export function migrateBrandInStore(store: StoreData, syncRemote = false): void 
     demoRest &&
     (demoRest.planId !== 'vip' ||
       demoRest.p !== 'باقة الاعمال الشاملة' ||
-      demoRest.slug !== 'cap-burger' ||
+      demoRest.slug !== 'cap' ||
       (needCapBurgerPhoneFix && demoRest.ph !== '07724799679'))
   ) {
     const nextDemo: Restaurant = {
@@ -1554,7 +1554,7 @@ export function migrateBrandInStore(store: StoreData, syncRemote = false): void 
       planId: 'vip',
       p: 'باقة الاعمال الشاملة',
       isPaid: true,
-      slug: demoRest.slug || 'cap-burger',
+      slug: !demoRest.slug || demoRest.slug === 'cap-burger' ? 'cap' : demoRest.slug,
       ...(needCapBurgerPhoneFix ? { ph: '07724799679' } : {}),
     };
     store['restaurants/demo'] = nextDemo;
@@ -1827,7 +1827,7 @@ export function migrateBrandInStore(store: StoreData, syncRemote = false): void 
         ...DEFAULT_HOME.hero,
         ...(existingHome.hero || {}),
         cta1: 'جرّب المنيو الآن',
-        cta1Link: existingHome.hero?.cta1Link === '/menu/demo' ? '/cap-burger' : (existingHome.hero?.cta1Link || '/cap-burger'),
+        cta1Link: existingHome.hero?.cta1Link === '/menu/demo' || existingHome.hero?.cta1Link === '/cap-burger' ? '/cap' : (existingHome.hero?.cta1Link || '/cap'),
         cta1Visible: true,
       },
       services: DEFAULT_HOME.services,
@@ -1861,14 +1861,14 @@ export function migrateBrandInStore(store: StoreData, syncRemote = false): void 
     store['settings/site'] = nextSite;
 
     const curHome = (store['settings/home'] as HomeSettings | undefined) || DEFAULT_HOME;
-    if (curHome?.hero?.cta1Link === '/menu/demo') {
+    if (curHome?.hero?.cta1Link === '/menu/demo' || curHome?.hero?.cta1Link === '/cap-burger') {
       store['settings/home'] = {
         ...curHome,
-        hero: { ...curHome.hero, cta1Link: '/cap-burger' },
+        hero: { ...curHome.hero, cta1Link: '/cap' },
       };
     }
 
-    const takenSlugs = new Set<string>(['cap-burger']);
+    const takenSlugs = new Set<string>(['cap']);
     for (const [k, v] of Object.entries(store)) {
       if (!k.startsWith('restaurants/') || k.slice('restaurants/'.length).includes('/') || !v || typeof v !== 'object') {
         continue;
@@ -1889,7 +1889,8 @@ export function migrateBrandInStore(store: StoreData, syncRemote = false): void 
       const r = v as Restaurant;
       const rid = k.slice('restaurants/'.length);
       if (rid === 'demo') {
-        store[k] = { ...r, slug: sanitizeSlug(r.slug || '') || 'cap-burger', subdomain: '', isPaid: true };
+        const cleanDemoSlug = sanitizeSlug(r.slug || '');
+        store[k] = { ...r, slug: !cleanDemoSlug || cleanDemoSlug === 'cap-burger' ? 'cap' : cleanDemoSlug, subdomain: '', isPaid: true };
         continue;
       }
       const isFree = r.planId === 'free' || (!r.planId && !r.isPaid);
@@ -2169,6 +2170,40 @@ export function migrateBrandInStore(store: StoreData, syncRemote = false): void 
     diffPut['settings/home'] = nextHome;
     store['migrations/remove_free_plan_v1'] = true;
     diffPut['migrations/remove_free_plan_v1'] = true;
+    changed = true;
+  }
+
+  if (!store['migrations/demo_slug_cap_v1']) {
+    const curDemo = store['restaurants/demo'] as Restaurant | undefined;
+    if (curDemo && (!curDemo.slug || curDemo.slug === 'cap-burger')) {
+      const nextDemo: Restaurant = {
+        ...curDemo,
+        slug: 'cap',
+        ...(curDemo.subdomain === 'cap-burger' ? { subdomain: '' } : {}),
+      };
+      store['restaurants/demo'] = nextDemo;
+      diffPut['restaurants/demo'] = nextDemo;
+    }
+    const curHome = store['settings/home'] as HomeSettings | undefined;
+    const rawCta = String(curHome?.hero?.cta1Link || '').trim();
+    if (
+      curHome?.hero &&
+      (rawCta === '/cap-burger' ||
+        rawCta === 'cap-burger' ||
+        /^https?:\/\/(www\.)?menuplus\.io\/cap-burger\/?$/i.test(rawCta))
+    ) {
+      const nextHome: HomeSettings = {
+        ...curHome,
+        hero: {
+          ...curHome.hero,
+          cta1Link: '/cap',
+        },
+      };
+      store['settings/home'] = nextHome;
+      diffPut['settings/home'] = nextHome;
+    }
+    store['migrations/demo_slug_cap_v1'] = true;
+    diffPut['migrations/demo_slug_cap_v1'] = true;
     changed = true;
   }
 
@@ -2514,8 +2549,10 @@ export async function fetchPublicMenuFast(
         });
         const isDemoTarget =
           cacheKey === 'demo' ||
+          cacheKey === 'cap' ||
           cacheKey === 'cap-burger' ||
           String(data.rid || '').trim().toLowerCase() === 'demo' ||
+          String(data.slug || '').trim().toLowerCase() === 'cap' ||
           String(data.slug || '').trim().toLowerCase() === 'cap-burger';
         if (isDemoTarget) {
           ensureDemoRestaurant();
@@ -3298,14 +3335,14 @@ export function resolveRestaurantByIdOrSlug(idOrSlug: string): (Restaurant & { i
     restaurantBySlugCache.get(normalized);
   if (matched) return { ...matched };
 
-  if (normalized === 'cap-burger' || normalized === 'demo' || normalized === 'capburger') {
+  if (normalized === 'cap' || normalized === 'cap-burger' || normalized === 'demo' || normalized === 'capburger') {
     let demo = getItem<Restaurant>('restaurants/demo');
     if (!demo) {
       ensureDemoRestaurant();
       demo = getItem<Restaurant>('restaurants/demo');
     }
     if (demo) {
-      return { ...demo, id: 'demo', slug: demo.slug || 'cap-burger' };
+      return { ...demo, id: 'demo', slug: !demo.slug || demo.slug === 'cap-burger' ? 'cap' : demo.slug };
     }
   }
   return undefined;
@@ -3316,8 +3353,8 @@ export function getSlugForRestaurantId(rid?: string): string | undefined {
   if (!cleanRid) return undefined;
   const r = getItem<Restaurant>(`restaurants/${cleanRid}`);
   const s = sanitizeSlug(String(r?.slug || r?.subdomain || ''));
-  if (s) return s;
-  if (cleanRid === 'demo') return 'cap-burger';
+  if (s) return cleanRid === 'demo' && s === 'cap-burger' ? 'cap' : s;
+  if (cleanRid === 'demo') return 'cap';
   return undefined;
 }
 
@@ -3653,7 +3690,11 @@ export async function getOwnedMenusForSession(opts?: { force?: boolean }): Promi
       .map((r) => ({
         id: r.id,
         name: r.n || 'متجر',
-        slug: sanitizeSlug(r.slug || r.subdomain || '') || (r.id === 'demo' ? 'cap-burger' : r.id),
+        slug: (() => {
+          const s = sanitizeSlug(r.slug || r.subdomain || '');
+          if (r.id === 'demo' && (!s || s === 'cap-burger')) return 'cap';
+          return s || (r.id === 'demo' ? 'cap' : r.id);
+        })(),
         branchName: r.branchName || '',
         isBranch: Boolean(r.isBranch || r.parentRid),
         parentRid: r.parentRid || '',
@@ -4116,7 +4157,7 @@ export function ensureDemoRestaurant() {
     store['migrations/demo_menux_v15'] = { appliedAt: Date.now(), version: 15 };
     store['restaurants/demo'] = {
       id: 'demo',
-      slug: 'cap-burger',
+      slug: 'cap',
       demoVersion: 'cap_burger_menux_v15',
       n: 'كاب برجر',
       tagline: 'اللي جرّب، فهم',

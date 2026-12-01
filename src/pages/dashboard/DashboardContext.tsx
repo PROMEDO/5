@@ -3109,6 +3109,33 @@ function useDashboardController({
     }
   };
 
+  const handleQuickUpdateItemName = async (item: MenuItem, rawName: string): Promise<boolean> => {
+    if (!resolvedPlan.perms.priceProductControl) {
+      showToast('التحكم بالأسعار والمنتجات غير مفعل في باقتك الحالية');
+      return false;
+    }
+    const cleanName = String(rawName || '').trim();
+    if (!cleanName) {
+      showToast(terms.isStore ? 'يرجى إدخال اسم المنتج' : 'يرجى إدخال اسم العنصر');
+      return false;
+    }
+    if (cleanName === String(item.n || '').trim()) {
+      return true;
+    }
+    try {
+      await putItemAndSync<MenuItem>(`items/${item.id}`, {
+        ...item,
+        n: cleanName,
+      });
+      onRefresh();
+      showToast('تم تطبيق التغيرات');
+      return true;
+    } catch (err) {
+      showToast(err instanceof Error && err.message ? err.message : 'تعذر حفظ الاسم في قاعدة البيانات');
+      return false;
+    }
+  };
+
   const handleDeleteItem = (item: MenuItem) => {
     triggerAjaxConfirm(
       terms.isStore ? 'تأكيد حذف المنتج' : 'تأكيد حذف العنصر',
@@ -4381,6 +4408,7 @@ function useDashboardController({
     openBatchModal,
     handleSaveItem,
     handleQuickUpdateItemPrice,
+    handleQuickUpdateItemName,
     handleDeleteItem,
     handleBatchAddItems,
     handleEditItem,

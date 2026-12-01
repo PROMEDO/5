@@ -163,7 +163,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
     currentLang === 'ar'
       ? (_home.hero?.lead?.trim() || 'أطلق متجرك الآن واستقبل الطلبات')
       : (t.heroSubtitle || _home.hero?.lead || 'أطلق متجرك الآن واستقبل الطلبات');
-  const demoRestSlug = getItem<Restaurant>('restaurants/demo')?.slug?.trim() || 'cap-burger';
+  const rawDemoSlug = getItem<Restaurant>('restaurants/demo')?.slug?.trim() || 'cap';
+  const demoRestSlug = rawDemoSlug === 'cap-burger' ? 'cap' : rawDemoSlug;
   const demoMenuPath = `/${demoRestSlug.replace(/^\/+/, '')}`;
   const heroCtaText = currentLang === 'ar' ? (_home.hero?.cta1?.trim() || 'جرّب المنيو الآن') : tr('جرّب المنيو الآن', 'ئێستا مینیۆ تاقیبکەرەوە', 'Try Menu Now');
   const rawHeroCtaLink = (_home.hero?.cta1Link || '').trim();
@@ -182,7 +183,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
     normalizedHeroCtaLower === '#menu-demo' ||
     normalizedHeroCtaLower === '/#menu-demo' ||
     normalizedHeroCtaLower === 'menu-demo' ||
-    /^https?:\/\/(www\.)?menuplus\.io\/(demo|menu\/demo|cap-burger)$/i.test(normalizedHeroCtaLower);
+    normalizedHeroCtaLower === '/cap-burger' ||
+    normalizedHeroCtaLower === 'cap-burger' ||
+    /^https?:\/\/(www\.)?menuplus\.io\/(demo|menu\/demo|cap|cap-burger)$/i.test(normalizedHeroCtaLower);
   const isExplicitDemoCta = /جرب\s*المنيو|التجريبي|تاقیبکەرەوە|try\s*menu/i.test(heroCtaText);
   const heroCtaLink =
     isDemoAliasLink ||

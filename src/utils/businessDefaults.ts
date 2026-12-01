@@ -371,7 +371,7 @@ export function getPublicMenuUrlPath(
   rest: Partial<Restaurant> | undefined | null,
   _resolvedPlan?: ResolvedPlanInfo | null
 ): string {
-  if (!rest?.id) return '/cap-burger';
+  if (!rest?.id) return '/cap';
   const slug = sanitizeSlug(rest.slug || rest.subdomain || '');
   if (typeof window !== 'undefined') {
     const bootSub = (window as { __MENUPLUS_SUBDOMAIN__?: { subdomain?: string; restaurantId?: string } }).__MENUPLUS_SUBDOMAIN__;
@@ -382,17 +382,17 @@ export function getPublicMenuUrlPath(
       (activeHostSub &&
         ((restSub && restSub === activeHostSub) ||
           (slug && slug === activeHostSub) ||
-          (rest.id === 'demo' && activeHostSub === 'cap-burger')))
+          (rest.id === 'demo' && (activeHostSub === 'cap' || activeHostSub === 'cap-burger'))))
     ) {
       return '/';
     }
   }
   if (slug && !isReservedSlug(slug)) {
-    return `/${slug}`;
+    return rest.id === 'demo' && slug === 'cap-burger' ? '/cap' : `/${slug}`;
   }
-  if (rest.id === 'demo') return '/cap-burger';
+  if (rest.id === 'demo') return '/cap';
   const fallbackId = sanitizeSlug(rest.id);
-  return fallbackId && !isReservedSlug(fallbackId) ? `/${fallbackId}` : '/cap-burger';
+  return fallbackId && !isReservedSlug(fallbackId) ? `/${fallbackId}` : '/cap';
 }
 
 export function getSupportWhatsapp(site?: Partial<SiteSettings> | null): string {

@@ -843,8 +843,8 @@ export const UnifiedPartnersAccountsSection: React.FC<UnifiedPartnersAccountsSec
                           className="mp-act-tile-btn"
                           onClick={() => {
                             const slugOrRid =
-                              actionTarget.rid === 'demo' && !actionTarget.slug
-                                ? 'cap-burger'
+                              actionTarget.rid === 'demo' && (!actionTarget.slug || actionTarget.slug === 'cap-burger')
+                                ? 'cap'
                                 : actionTarget.slug || actionTarget.rid!;
                             setActionTarget(null);
                             onNavigate(`/${slugOrRid}`);
@@ -1639,8 +1639,8 @@ export const UnifiedPartnersAccountsSection: React.FC<UnifiedPartnersAccountsSec
                             className="btn s mp-acc-eye-btn"
                             onClick={() =>
                               onNavigate(
-                                item.rid === 'demo' && !item.slug
-                                  ? '/cap-burger'
+                                item.rid === 'demo' && (!item.slug || item.slug === 'cap-burger')
+                                  ? '/cap'
                                   : `/${item.slug || item.rid}`
                               )
                             }
@@ -1747,8 +1747,8 @@ export const UnifiedPartnersAccountsSection: React.FC<UnifiedPartnersAccountsSec
                     className="btn s mp-acc-eye-btn"
                     onClick={() =>
                       onNavigate(
-                        item.rid === 'demo' && !item.slug
-                          ? '/cap-burger'
+                        item.rid === 'demo' && (!item.slug || item.slug === 'cap-burger')
+                          ? '/cap'
                           : `/${item.slug || item.rid}`
                       )
                     }
